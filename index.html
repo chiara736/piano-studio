@@ -92,6 +92,22 @@ input[type=file]{display:none}
 .key.black.selected{background:var(--terra);border-color:var(--terra-dark);color:#fff;transform:translateY(2px)}
 .key-caption{text-align:center;color:var(--muted);font-size:11px;margin:10px 0 0}
 .notice{margin-top:20px;padding:14px 16px;border-radius:12px;background:#f0e9dc;color:#77695c;font-size:12px;line-height:1.6}
+
+.probe-box{margin-top:20px;background:#fffefa;border:1px solid var(--line);border-radius:16px;padding:20px}
+.probe-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.probe-head h3{font-family:Georgia,serif;font-weight:400;font-size:20px;margin:0}
+.probe-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.probe-panel{background:#f8f4ed;border:1px solid var(--line);border-radius:14px;padding:14px}
+.probe-panel label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:8px}
+.probe-panel textarea{width:100%;min-height:140px;border:1px solid #d9c8b6;border-radius:10px;background:#fffdf8;color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;padding:10px;resize:vertical}
+.note-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.note-chip{border:1px solid #d9c8b6;background:#fffdf8;color:var(--ink);border-radius:999px;padding:5px 10px;font-size:12px;display:inline-flex;align-items:center;gap:6px}
+.note-chip:hover{border-color:var(--terra);background:#f7eee5}
+.note-chip.active{background:var(--terra);border-color:var(--terra);color:#fff;font-weight:600}
+.note-chip.uncertain{border-style:dashed;border-color:var(--terra-dark)}
+.score-preview-img{max-width:100%;max-height:220px;border-radius:10px;border:1px solid var(--line);display:block;margin:10px auto 0}
+@media(max-width:850px){.probe-grid{grid-template-columns:1fr}}
+
 @media(max-width:850px){.layout{grid-template-columns:1fr}.sidebar{border-right:0;border-bottom:1px solid var(--line);padding:10px 18px}.nav-label,.sidebar-foot{display:none}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:10px 12px}.grid{grid-template-columns:1fr}.feature-grid{grid-template-columns:1fr}.top-note{display:none}main{padding:30px 20px}}
 </style>
 </head>
@@ -222,6 +238,33 @@ input[type=file]{display:none}
         </div>
       </div>
 
+      
+      <div class="probe-box" id="noteProbeBox">
+        <div class="probe-head">
+          <div>
+            <div class="eyebrow" style="margin-bottom:4px">Banco di prova note &amp; trascrizione</div>
+            <h3>Verifica note su spartito, MusicXML o sequenza di prova</h3>
+          </div>
+          <div class="toolbar-group">
+            <button class="btn secondary" id="loadSampleBtn" type="button">Carica sequenza di prova</button>
+            <button class="btn secondary" id="parseXmlBtn" type="button">Leggi MusicXML</button>
+            <button class="btn" id="playSeqBtn" type="button">▶ Ascolta sequenza</button>
+          </div>
+        </div>
+        <div class="probe-grid">
+          <div class="probe-panel">
+            <label for="musicXmlInput">MusicXML / Sequenza di verifica (senza inventare note se incerte)</label>
+            <textarea id="musicXmlInput" spellcheck="false"></textarea>
+            <div class="file-info" id="probeStatus" aria-live="polite">Pronto per testare le note su pentagramma, tastiera e pianoforte.</div>
+          </div>
+          <div class="probe-panel">
+            <label>Note riconosciute / caricate (clicca per suonare ed evidenziare)</label>
+            <div id="recognizedNotesList" class="note-chips"></div>
+            <div id="loadedScorePreviewWrap"></div>
+          </div>
+        </div>
+      </div>
+
       <div class="notice">Il riconoscimento automatico degli spartiti caricato da PDF o immagine non è ancora attivo: questa sezione verifica l'esatta corrispondenza tra pentagramma, nome della nota, tasto e suono prima di procedere con il motore OMR e la trascrizione.</div>
     </section>
   </main>
@@ -261,7 +304,7 @@ drop.addEventListener('drop', e => {
   }
 });
 
-// Atlante musicale (invariato)
+// Atlante musicale
 const staffSvg = document.getElementById('staffSvg');
 const noteReference = document.getElementById('noteReference');
 const clefName = document.getElementById('clefName');
@@ -350,7 +393,6 @@ function noteFromMidi(midi) {
   };
 }
 
-// step = 0 è la prima riga in basso del pentagramma (5 righe = step 0, 2, 4, 6, 8)
 const CLEF_CONFIGS = {
   treble: {
     id: 'treble',
@@ -359,8 +401,8 @@ const CLEF_CONFIGS = {
     symbolY: 138,
     symbolSize: 82,
     bottomLineNote: { name: 'Mi', octave: 4 },
-    minStep: -4, // La3 (2 tagli addizionali sotto: -2 e -4)
-    maxStep: 10, // Sol5 (1 taglio addizionale sopra: 10)
+    minStep: -4,
+    maxStep: 10,
     hint: 'Intervallo sul pentagramma: La3 – Sol5 · Tastiera: Do2 – Do6'
   },
   bass: {
@@ -370,14 +412,14 @@ const CLEF_CONFIGS = {
     symbolY: 125,
     symbolSize: 64,
     bottomLineNote: { name: 'Sol', octave: 2 },
-    minStep: -4, // Do2 (2 tagli addizionali sotto: -2 e -4)
-    maxStep: 10, // Do4 (1 taglio addizionale sopra: 10)
+    minStep: -4,
+    maxStep: 10,
     hint: 'Intervallo sul pentagramma: Do2 – Do4 · Tastiera: Do2 – Do6'
   }
 };
 
 let currentClef = 'treble';
-let selectedMidi = 60; // Do4
+let selectedMidi = 60;
 
 const interactiveStaffSvg = document.getElementById('interactiveStaffSvg');
 const selectedNoteNameEl = document.getElementById('selectedNoteName');
@@ -386,7 +428,6 @@ const selectedRangeHintEl = document.getElementById('selectedRangeHint');
 const audioStatusEl = document.getElementById('audioStatus');
 const keyboardEl = document.getElementById('keyboard');
 
-// Motore audio: smplr SplendidGrandPiano con fallback Web Audio
 let pianoInstrument = null;
 let fallbackCtx = null;
 let audioMode = 'loading';
@@ -456,16 +497,13 @@ async function triggerSound(midi) {
       }
       pianoInstrument.piano.start({ note: midi, velocity: 88, duration: 1.6 });
       return;
-    } catch (_) {
-      // fallback silenzioso se lo stream non è disponibile
-    }
+    } catch (_) {}
   }
   playFallbackTone(midi);
 }
 
-// Costruzione tastiera virtuale da Do2 (MIDI 36) a Do6 (MIDI 84)
-const MIN_MIDI = 36; // Do2
-const MAX_MIDI = 84; // Do6
+const MIN_MIDI = 36;
+const MAX_MIDI = 84;
 const keyElementsByMidi = new Map();
 
 function buildKeyboard() {
@@ -508,18 +546,15 @@ function renderInteractiveStaff() {
   const notes = getStaffNotesForClef(currentClef);
   selectedRangeHintEl.textContent = cfg.hint;
 
-  // 5 linee principali del pentagramma: step 0, 2, 4, 6, 8
   const stepSpacing = 8.5;
-  const line0Y = 144; // step 0 in basso
+  const line0Y = 144;
   const yForStep = step => line0Y - step * stepSpacing;
 
   let svg = '';
-  // Linee del pentagramma
   for (let lineIdx = 0; lineIdx < 5; lineIdx++) {
     const y = yForStep(lineIdx * 2);
     svg += `<line x1="26" y1="${y}" x2="734" y2="${y}" stroke="#8f8174" stroke-width="1.3"/>`;
   }
-  // Chiave
   svg += `<text x="42" y="${cfg.symbolY}" font-size="${cfg.symbolSize}" fill="#6e5a49" font-family="serif" pointer-events="none">${cfg.symbol}</text>`;
 
   const startX = 132;
@@ -531,11 +566,9 @@ function renderInteractiveStaff() {
     const isActive = n.midi === selectedMidi;
 
     svg += `<g class="staff-hit ${isActive ? 'active' : ''}" data-midi="${n.midi}" role="button" tabindex="0" aria-label="${n.fullName} su pentagramma">`;
-    // Area cliccabile ampia e discreta
     svg += `<rect x="${x - stepX * 0.45}" y="22" width="${stepX * 0.9}" height="175" fill="transparent"/>`;
     svg += `<circle class="staff-halo" cx="${x}" cy="${y}" r="14" fill="#b96f52" opacity="${isActive ? '0.95' : '0'}"/>`;
 
-    // Tagli addizionali sotto la linea 0 (step -2, -4, ...) o sopra la linea 8 (step 10, ...)
     if (n.step <= -2) {
       for (let s = -2; s >= n.step; s -= 2) {
         const ly = yForStep(s);
@@ -619,7 +652,224 @@ document.getElementById('replayNoteBtn').addEventListener('click', () => {
 buildKeyboard();
 updateSelectionUI('iniziale');
 initPianoAudio();
+
+const musicXmlInput = document.getElementById('musicXmlInput');
+const recognizedNotesList = document.getElementById('recognizedNotesList');
+const probeStatus = document.getElementById('probeStatus');
+const loadedScorePreviewWrap = document.getElementById('loadedScorePreviewWrap');
+
+const STEP_TO_SEMITONE = { Do: 0, Re: 2, Mi: 4, Fa: 5, Sol: 7, La: 9, Si: 11 };
+const ENGLISH_TO_ITALIAN = { C: 'Do', D: 'Re', E: 'Mi', F: 'Fa', G: 'Sol', A: 'La', B: 'Si' };
+
+const SAMPLE_MUSICXML = `<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="3.1">
+  <part-list>
+    <score-part id="P1"><part-name>Piano</part-name></score-part>
+  </part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes>
+        <divisions>1</divisions>
+        <key><fifths>1</fifths></key>
+        <clef><sign>G</sign><line>2</line></clef>
+      </attributes>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><staff>1</staff></note>
+      <note><pitch><step>A</step><octave>4</octave></pitch><duration>1</duration><staff>1</staff></note>
+      <note><pitch><step>B</step><octave>4</octave></pitch><duration>1</duration><staff>1</staff></note>
+      <note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><staff>1</staff></note>
+    </measure>
+    <measure number="2">
+      <note><pitch><step>C</step><octave>3</octave></pitch><duration>2</duration><staff>2</staff></note>
+      <note><pitch><step>G</step><octave>3</octave></pitch><duration>2</duration><staff>2</staff></note>
+    </measure>
+  </part>
+</score-partwise>`;
+
+let parsedNotes = [];
+let seqTimer = null;
+
+function stopSequence() {
+  if (seqTimer) {
+    clearInterval(seqTimer);
+    seqTimer = null;
+  }
+}
+
+function parseNotesFromTextOrXml(rawText) {
+  const text = (rawText || '').trim();
+  if (!text) return [];
+  const results = [];
+
+  if (text.startsWith('<')) {
+    try {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(text, 'application/xml');
+      const noteNodes = [...doc.querySelectorAll('note')];
+      noteNodes.forEach((nEl, idx) => {
+        if (nEl.querySelector('rest')) {
+          results.push({ type: 'rest', label: 'Pausa', uncertain: false, index: idx });
+          return;
+        }
+        const pitchEl = nEl.querySelector('pitch');
+        if (!pitchEl) return;
+        const stepRaw = (pitchEl.querySelector('step')?.textContent || '').trim();
+        const octaveNum = Number((pitchEl.querySelector('octave')?.textContent || '').trim());
+        const alterNum = Number((pitchEl.querySelector('alter')?.textContent || '0').trim()) || 0;
+        const staffNum = Number((nEl.querySelector('staff')?.textContent || '1').trim()) || 1;
+        const italianBase = ENGLISH_TO_ITALIAN[stepRaw] || (ITALIAN_DIATONIC.includes(stepRaw) ? stepRaw : null);
+
+        if (!italianBase || Number.isNaN(octaveNum)) {
+          results.push({ type: 'note', uncertain: true, label: 'Incerta', midi: null, index: idx });
+          return;
+        }
+        const baseMidi = (octaveNum + 1) * 12 + STEP_TO_SEMITONE[italianBase];
+        const midi = baseMidi + alterNum;
+        const alterSymbol = alterNum === 1 ? '♯' : alterNum === -1 ? '♭' : '';
+        const fullName = `${italianBase}${alterSymbol}${octaveNum}`;
+        const hand = staffNum === 2 ? 'Mano sinistra' : 'Mano destra';
+        const clef = staffNum === 2 ? 'bass' : 'treble';
+        results.push({ type: 'note', uncertain: false, fullName, midi, hand, clef, index: idx });
+      });
+      return results;
+    } catch (_) {
+      // fallback testuale sotto
+    }
+  }
+
+  // Formato testuale semplice per prove rapide, es.: Do4, Re4, Mi4, Fa♯4, ?
+  const tokens = text.split(/[\s,;]+/).filter(Boolean);
+  tokens.forEach((tok, idx) => {
+    if (tok === '?' || tok.toLowerCase().includes('incert')) {
+      results.push({ type: 'note', uncertain: true, label: 'Incerta', midi: null, index: idx });
+      return;
+    }
+    const m = tok.match(/^(Do|Re|Mi|Fa|Sol|La|Si)(#|♯|b|♭)?([0-8])$/i);
+    if (!m) {
+      results.push({ type: 'note', uncertain: true, label: tok, midi: null, index: idx });
+      return;
+    }
+    const base = ITALIAN_DIATONIC.find(n => n.toLowerCase() === m[1].toLowerCase());
+    const altChar = m[2] || '';
+    const alter = (altChar === '#' || altChar === '♯') ? 1 : ((altChar === 'b' || altChar === '♭') ? -1 : 0);
+    const octave = Number(m[3]);
+    const midi = (octave + 1) * 12 + STEP_TO_SEMITONE[base] + alter;
+    const altDisplay = alter === 1 ? '♯' : alter === -1 ? '♭' : '';
+    results.push({
+      type: 'note',
+      uncertain: false,
+      fullName: `${base}${altDisplay}${octave}`,
+      midi,
+      hand: octave < 4 ? 'Mano sinistra' : 'Mano destra',
+      clef: octave < 4 ? 'bass' : 'treble',
+      index: idx
+    });
+  });
+
+  return results;
+}
+
+function renderRecognizedNotes(activeIdx = -1) {
+  if (!parsedNotes.length) {
+    recognizedNotesList.innerHTML = '<span class="selected-meta">Nessuna nota caricata. Usa "Carica sequenza di prova" o inserisci note/MusicXML.</span>';
+    return;
+  }
+  recognizedNotesList.innerHTML = parsedNotes.map((item, i) => {
+    if (item.type === 'rest') {
+      return `<span class="note-chip">𝄽 Pausa</span>`;
+    }
+    if (item.uncertain || item.midi == null) {
+      return `<span class="note-chip uncertain" title="Nota incerta: non inventata">? ${item.label || 'Incerta'}</span>`;
+    }
+    return `<button type="button" class="note-chip ${i === activeIdx ? 'active' : ''}" data-note-idx="${i}" title="${item.hand}">${item.fullName} <span style="opacity:.7">(${item.hand === 'Mano sinistra' ? 'SX' : 'DX'})</span></button>`;
+  }).join('');
+
+  recognizedNotesList.querySelectorAll('[data-note-idx]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      stopSequence();
+      const idx = Number(btn.dataset.noteIdx);
+      const item = parsedNotes[idx];
+      if (!item || item.midi == null) return;
+      if (item.clef && item.clef !== currentClef) {
+        currentClef = item.clef;
+        learnTrebleBtn.className = currentClef === 'treble' ? 'btn' : 'btn secondary';
+        learnBassBtn.className = currentClef === 'bass' ? 'btn' : 'btn secondary';
+      }
+      selectAndPlay(item.midi, `trascrizione (${item.hand})`);
+      renderRecognizedNotes(idx);
+    });
+  });
+}
+
+function applyParsedInput() {
+  stopSequence();
+  parsedNotes = parseNotesFromTextOrXml(musicXmlInput.value);
+  const validCount = parsedNotes.filter(n => n.type === 'note' && !n.uncertain && n.midi != null).length;
+  const uncertainCount = parsedNotes.filter(n => n.uncertain).length;
+  renderRecognizedNotes(-1);
+  probeStatus.textContent = `Analisi completata: ${validCount} note riconosciute${uncertainCount ? ` · ${uncertainCount} incerte segnalate` : ''}.`;
+}
+
+document.getElementById('loadSampleBtn').addEventListener('click', () => {
+  musicXmlInput.value = SAMPLE_MUSICXML;
+  applyParsedInput();
+});
+
+document.getElementById('parseXmlBtn').addEventListener('click', applyParsedInput);
+
+document.getElementById('playSeqBtn').addEventListener('click', () => {
+  stopSequence();
+  const playable = parsedNotes
+    .map((item, idx) => ({ ...item, idx }))
+    .filter(item => item.type === 'note' && !item.uncertain && typeof item.midi === 'number');
+  if (!playable.length) {
+    probeStatus.textContent = 'Nessuna nota valida da riprodurre: carica prima la sequenza di prova o inserisci note come Do4, Re4, Mi4.';
+    return;
+  }
+  let stepPos = 0;
+  const runStep = () => {
+    if (stepPos >= playable.length) {
+      stopSequence();
+      renderRecognizedNotes(-1);
+      probeStatus.textContent = 'Riproduzione della sequenza completata.';
+      return;
+    }
+    const cur = playable[stepPos];
+    if (cur.clef && cur.clef !== currentClef) {
+      currentClef = cur.clef;
+      learnTrebleBtn.className = currentClef === 'treble' ? 'btn' : 'btn secondary';
+      learnBassBtn.className = currentClef === 'bass' ? 'btn' : 'btn secondary';
+    }
+    selectAndPlay(cur.midi, `sequenza (${cur.hand})`);
+    renderRecognizedNotes(cur.idx);
+    stepPos += 1;
+  };
+  runStep();
+  seqTimer = setInterval(runStep, 520);
+});
+
+function showUploadedScorePreview(file) {
+  if (!file) return;
+  if (file.type.startsWith('image/')) {
+    const url = URL.createObjectURL(file);
+    loadedScorePreviewWrap.innerHTML = `<div style="margin-top:12px"><span class="selected-meta">Spartito caricato: <strong>${file.name}</strong></span><img src="${url}" alt="Anteprima spartito caricato" class="score-preview-img"></div>`;
+  } else {
+    loadedScorePreviewWrap.innerHTML = `<div style="margin-top:12px"><span class="selected-meta">Documento caricato: <strong>${file.name}</strong> (PDF). Puoi incollare qui una sequenza di note o un MusicXML per provarle subito su pentagramma e tastiera.</span></div>`;
+  }
+}
+
+fileInput.addEventListener('change', () => {
+  if (fileInput.files[0]) showUploadedScorePreview(fileInput.files[0]);
+});
+drop.addEventListener('drop', e => {
+  const f = e.dataTransfer.files[0];
+  if (f && (f.type === 'application/pdf' || f.type.startsWith('image/'))) {
+    showUploadedScorePreview(f);
+  }
+});
+
+musicXmlInput.value = 'Do4 Re4 Mi4 Fa4 Sol4 La4 Si4 Do5';
+applyParsedInput();
+
 </script>
 </body>
 </html>
-```[cite: 1]
