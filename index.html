@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f6f1e8">
+<title>Piano Studio</title>
+<style>
+:root{
+  --paper:#f7f3eb;--surface:#fffdf8;--surface-2:#f0e9dc;--ink:#40352d;
+  --muted:#887b6e;--line:#e6dccd;--terra:#b96f52;--terra-dark:#96543d;
+  --sage:#87917a;--shadow:0 12px 35px rgba(74,54,38,.07);--radius:20px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{min-height:100vh}
+.topbar{height:76px;padding:0 clamp(20px,5vw,70px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:rgba(255,253,248,.8)}
+.brand{display:flex;align-items:center;gap:12px;font-family:Georgia,serif;font-size:23px;letter-spacing:-.4px}
+.brand-mark{width:37px;height:37px;border-radius:12px;background:var(--terra);color:white;display:grid;place-items:center;font-size:20px}
+.top-note{font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1440px;margin:auto;min-height:calc(100vh - 76px)}
+.sidebar{padding:34px 18px;border-right:1px solid var(--line)}
+.nav-label{margin:0 12px 13px;color:#a39688;font-size:10px;font-weight:700;letter-spacing:.13em;text-transform:uppercase}
+.nav{display:grid;gap:6px}
+.nav button{border:0;background:transparent;color:var(--muted);text-align:left;padding:12px 14px;border-radius:12px;display:flex;align-items:center;gap:12px;font-size:14px}
+.nav button.active{background:#eee3d5;color:var(--terra-dark);font-weight:650}
+.nav button:hover{background:#f1e9de}
+.nav-icon{width:20px;text-align:center;font-size:17px}
+.sidebar-foot{margin:50px 12px 0;padding-top:20px;border-top:1px solid var(--line);font-size:12px;line-height:1.6;color:var(--muted)}
+main{padding:clamp(28px,5vw,64px);max-width:1180px;width:100%;margin:0 auto}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.15em;color:var(--terra);font-weight:700;margin-bottom:12px}
+h1,h2,h3,p{margin-top:0}
+h1{font-family:Georgia,serif;font-size:clamp(36px,5vw,54px);font-weight:400;letter-spacing:-1.5px;line-height:1.05;margin-bottom:14px}
+.lead{color:var(--muted);font-size:15px;line-height:1.7;max-width:620px;margin-bottom:34px}
+.grid{display:grid;grid-template-columns:1.35fr .85fr;gap:20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:25px}
+.card h2{font-family:Georgia,serif;font-size:23px;font-weight:400;margin-bottom:8px}
+.card p{color:var(--muted);font-size:13px;line-height:1.6}
+.upload-card{min-height:300px;display:flex;flex-direction:column}
+.dropzone{margin-top:16px;border:1.5px dashed #d9c8b6;border-radius:16px;background:#fcf9f3;flex:1;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px;transition:.2s}
+.dropzone.drag{border-color:var(--terra);background:#f7eee5}
+.upload-symbol{width:44px;height:44px;border-radius:14px;background:#efe4d7;color:var(--terra-dark);display:grid;place-items:center;font-size:22px;margin-bottom:12px}
+.dropzone strong{font-size:14px;font-weight:650}
+.dropzone small{color:var(--muted);font-size:12px;margin:7px 0 14px}
+.btn{border:0;border-radius:11px;padding:11px 16px;background:var(--terra);color:white;font-size:13px;font-weight:650;transition:.2s}
+.btn:hover{background:var(--terra-dark);transform:translateY(-1px)}
+.btn.secondary{background:#eee5d9;color:var(--ink)}
+.btn.secondary:hover{background:#e5d8c8}
+input[type=file]{display:none}
+.file-info{margin-top:12px;font-size:12px;color:var(--sage);min-height:18px}
+.quick-card{display:flex;flex-direction:column;justify-content:space-between;background:#eee8dc}
+.quick-card .mini-note{font-family:Georgia,serif;font-size:19px;line-height:1.45;color:#65574b;margin:14px 0 22px}
+.status{display:inline-flex;align-items:center;gap:7px;color:var(--sage);font-size:11px;font-weight:650;text-transform:uppercase;letter-spacing:.08em}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--sage)}
+.section-head{display:flex;justify-content:space-between;align-items:end;margin:42px 0 16px}
+.section-head h2{font-family:Georgia,serif;font-weight:400;font-size:27px;margin:0}
+.section-head span{font-size:12px;color:var(--muted)}
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.feature{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:19px;min-height:145px}
+.feature-icon{font-size:20px;margin-bottom:15px}
+.feature h3{font-size:14px;margin-bottom:7px}
+.feature p{font-size:12px;margin:0;line-height:1.5}
+.view{display:none}
+.view.active{display:block}
+.workspace-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px}
+.workspace-head h1{font-size:40px;margin:0}
+.paper-preview{background:#fffefa;border:1px solid var(--line);border-radius:16px;min-height:250px;padding:30px;display:grid;place-items:center;text-align:center}
+.empty-symbol{font-size:36px;color:#c5b5a2;margin-bottom:12px}
+.empty-title{font-family:Georgia,serif;font-size:21px;margin-bottom:7px}
+.empty-copy{font-size:13px;color:var(--muted);max-width:380px;line-height:1.6}
+.keyboard-wrap{margin-top:20px;background:#eee8dc;border-radius:16px;padding:18px;overflow-x:auto}
+.keyboard{display:flex;position:relative;height:130px;min-width:560px;justify-content:center}
+.key{position:relative;width:42px;height:125px;background:#fffdf8;border:1px solid #d6cec3;border-radius:0 0 6px 6px;z-index:1;display:flex;align-items:end;justify-content:center;padding-bottom:9px;color:#8b8075;font-size:10px}
+.key.black{height:78px;width:27px;background:#463d38;border:1px solid #342d29;border-radius:0 0 4px 4px;margin:0 -13.5px;z-index:2;color:#eee}
+.key.selected{background:#e8c6b5;border-color:var(--terra)}
+.key.black.selected{background:var(--terra);border-color:var(--terra)}
+.key-caption{text-align:center;color:var(--muted);font-size:11px;margin:9px 0 0}
+.notice{margin-top:20px;padding:14px 16px;border-radius:12px;background:#f0e9dc;color:#77695c;font-size:12px;line-height:1.6}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.sidebar{border-right:0;border-bottom:1px solid var(--line);padding:10px 18px}.nav-label,.sidebar-foot{display:none}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:10px 12px}.grid{grid-template-columns:1fr}.feature-grid{grid-template-columns:1fr}.top-note{display:none}main{padding:30px 20px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">♫</span><span>Piano Studio</span></div>
+  <div class="top-note">Uno spazio per la musica, passo dopo passo</div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <p class="nav-label">Workspace</p>
+    <nav class="nav" aria-label="Navigazione principale">
+      <button class="active" data-view="home"><span class="nav-icon">⌂</span>Panoramica</button>
+      <button data-view="scores"><span class="nav-icon">♬</span>I miei spartiti</button>
+      <button data-view="learn"><span class="nav-icon">▤</span>Impara a suonarlo</button>
+      <button data-view="atlas"><span class="nav-icon">♮</span>Atlante musicale</button>
+    </nav>
+    <div class="sidebar-foot">La musica si impara con pazienza: una nota alla volta.</div>
+  </aside>
+  <main>
+    <section class="view active" id="home">
+      <div class="eyebrow">Benvenuta nel tuo spazio musicale</div>
+      <h1>La musica, <em>nota</em> dopo nota.</h1>
+      <p class="lead">Carica uno spartito, esplora le note e preparati a imparare a suonarlo. Qui potrai trasformare la lettura musicale in un percorso più semplice e intuitivo.</p>
+      <div class="grid">
+        <article class="card upload-card">
+          <div><div class="eyebrow">Comincia da qui</div><h2>Apri uno spartito</h2><p>Puoi scegliere un PDF oppure una fotografia o scansione dello spartito.</p></div>
+          <div class="dropzone" id="dropzone">
+            <div class="upload-symbol">↑</div>
+            <strong>Trascina qui il tuo spartito</strong>
+            <small>PDF, PNG o JPG</small>
+            <button class="btn" id="chooseFile">Scegli un file</button>
+            <input id="fileInput" type="file" accept=".pdf,image/png,image/jpeg,image/webp">
+          </div>
+          <div class="file-info" id="fileInfo" aria-live="polite"></div>
+        </article>
+        <article class="card quick-card">
+          <div><span class="status"><span class="dot"></span>Progetto in costruzione</span><div class="mini-note">Un luogo ordinato per leggere, ascoltare e comprendere ogni spartito.</div></div>
+          <div><h2>Il tuo percorso</h2><p>Stiamo preparando gli strumenti per riconoscere la notazione musicale e accompagnarti nello studio del pianoforte.</p></div>
+        </article>
+      </div>
+      <div class="section-head"><h2>Dentro Piano Studio</h2><span>Le funzioni in sviluppo</span></div>
+      <div class="feature-grid">
+        <article class="feature"><div class="feature-icon">♩</div><h3>Riconoscimento musicale</h3><p>Trascrizione di note, durate, pause, alterazioni e battute dallo spartito caricato.</p></article>
+        <article class="feature"><div class="feature-icon">♫</div><h3>Ascolta le note</h3><p>Una tastiera virtuale per ascoltare le note e gli accordi corrispondenti.</p></article>
+        <article class="feature"><div class="feature-icon">♧</div><h3>Impara a suonarlo</h3><p>Spartito e tastiera affiancati, con un percorso di studio chiaro e graduale.</p></article>
+      </div>
+    </section>
+    <section class="view" id="scores">
+      <div class="workspace-head"><div><div class="eyebrow">La tua raccolta</div><h1>I miei spartiti</h1></div><button class="btn" id="addScore">＋ Aggiungi spartito</button></div>
+      <div class="paper-preview"><div><div class="empty-symbol">♬</div><div class="empty-title">La raccolta comincia da qui</div><div class="empty-copy">Quando caricherai uno spartito, potrai ritrovarlo in questa sezione. In questa prima versione i file restano disponibili solo durante la sessione.</div></div></div>
+    </section>
+    <section class="view" id="atlas">
+      <div class="eyebrow">Il nostro riferimento musicale</div>
+      <h1>Atlante musicale</h1>
+      <p class="lead">Un repertorio di riferimento per collegare la posizione dei simboli sul pentagramma al loro significato musicale. Sarà utile sia per lo studio sia per verificare i risultati del riconoscimento automatico.</p>
+      <div class="grid">
+        <article class="card">
+          <h2>Posizione delle note</h2>
+          <p>Le note si alternano tra linee e spazi. Seleziona una chiave per consultare le posizioni di riferimento.</p>
+          <div style="display:flex;gap:8px;margin:16px 0">
+            <button class="btn" id="trebleBtn" type="button">Chiave di violino</button>
+            <button class="btn secondary" id="bassBtn" type="button">Chiave di basso</button>
+          </div>
+          <div class="paper-preview" style="min-height:190px;padding:15px">
+            <div style="width:100%">
+              <div id="clefName" class="empty-title">Chiave di violino</div>
+              <svg id="staffSvg" viewBox="0 0 520 150" role="img" aria-label="Pentagramma di riferimento" style="width:100%;max-width:520px"></svg>
+              <div id="staffCaption" class="key-caption">Linee dal basso: Mi4 · Sol4 · Si4 · Re5 · Fa5</div>
+            </div>
+          </div>
+          <div id="noteReference" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px"></div>
+        </article>
+        <article class="card">
+          <h2>Figure e pause</h2>
+          <p>Durate convenzionali in una misura semplice, assumendo la semibreve come unità di quattro quarti.</p>
+          <div id="rhythmReference" style="display:grid;gap:10px;margin-top:18px"></div>
+          <div class="notice">La durata effettiva dipende dall'indicazione di tempo, dal tempo metronomico, dai punti, dalle legature e dai gruppi irregolari.</div>
+        </article>
+      </div>
+      <div class="section-head"><h2>Alterazioni e lettura</h2><span>Concetti da riconoscere</span></div>
+      <div class="feature-grid">
+        <article class="feature"><div class="feature-icon">♯</div><h3>Diesis</h3><p>Alza la nota di un semitono. La sua validità nella battuta dipende dalle regole di notazione e dalla posizione.</p></article>
+        <article class="feature"><div class="feature-icon">♭</div><h3>Bemolle</h3><p>Abbassa la nota di un semitono. Può comparire in chiave oppure davanti alla singola nota.</p></article>
+        <article class="feature"><div class="feature-icon">♮</div><h3>Bequadro</h3><p>Annulla, nel contesto previsto, un'alterazione precedente o quella indicata in chiave.</p></article>
+        <article class="feature"><div class="feature-icon">♬</div><h3>Accordi</h3><p>Più note simultanee, da identificare distinguendo le teste delle note e le rispettive posizioni.</p></article>
+        <article class="feature"><div class="feature-icon">⌁</div><h3>Legature</h3><p>La legatura di valore unisce la durata di note della stessa altezza; quella di fraseggio indica continuità esecutiva.</p></article>
+        <article class="feature"><div class="feature-icon">𝄽</div><h3>Battute e chiavi</h3><p>Stanghette, indicazioni di tempo e chiavi forniscono il contesto necessario a interpretare correttamente le note.</p></article>
+      </div>
+      <div class="notice">Questo atlante è una base di riferimento esplicita, non un sistema di addestramento automatico. Il riconoscimento dovrà comunque essere affidato a un motore OMR e verificato su spartiti reali: la sola somiglianza grafica non basta a interpretare tutta la notazione.</div>
+    </section>
+    <section class="view" id="learn">
+      <div class="eyebrow">Allenati con calma</div><h1>Impara a suonarlo</h1>
+      <p class="lead">La tastiera qui sotto è una prima anteprima dell'interazione. Il collegamento automatico tra pentagramma, note e suoni verrà aggiunto dopo l'integrazione del riconoscimento musicale.</p>
+      <div class="card"><h2>Tastiera virtuale</h2><p>Seleziona un tasto per evidenziarlo. Il motore audio con campioni realistici di pianoforte sarà integrato nella fase dedicata alla riproduzione.</p>
+        <div class="keyboard-wrap"><div class="keyboard" id="keyboard"></div><div class="key-caption">Anteprima della tastiera · Do centrale evidenziabile</div></div>
+      </div>
+      <div class="notice">Il riconoscimento automatico degli spartiti non è ancora attivo: questa è la struttura iniziale dell'applicazione, non una trascrizione musicale funzionante. Le note riconosciute saranno mostrate con indicazioni di affidabilità e potranno essere corrette.</div>
+    </section>
+  </main>
+</div>
+</div>
+<script>
+const views=[...document.querySelectorAll('.view')];
+document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>{
+  document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b===button));
+  views.forEach(v=>v.classList.toggle('active',v.id===button.dataset.view));
+}));
+const fileInput=document.getElementById('fileInput');
+const fileInfo=document.getElementById('fileInfo');
+function openPicker(){fileInput.click()}
+document.getElementById('chooseFile').addEventListener('click',openPicker);
+document.getElementById('addScore').addEventListener('click',openPicker);
+fileInput.addEventListener('change',()=>{
+  const file=fileInput.files[0];
+  if(file) fileInfo.textContent='File selezionato: '+file.name+' · '+(file.size/1024/1024).toFixed(2)+' MB. Il riconoscimento sarà collegato in una fase successiva.';
+});
+const drop=document.getElementById('dropzone');
+['dragenter','dragover'].forEach(evt=>drop.addEventListener(evt,e=>{e.preventDefault();drop.classList.add('drag')}));
+['dragleave','drop'].forEach(evt=>drop.addEventListener(evt,e=>{e.preventDefault();drop.classList.remove('drag')}));
+drop.addEventListener('drop',e=>{
+  const file=e.dataTransfer.files[0];
+  if(file && (file.type==='application/pdf'||file.type.startsWith('image/'))){
+    const dt=new DataTransfer();dt.items.add(file);fileInput.files=dt.files;
+    fileInfo.textContent='File selezionato: '+file.name+' · '+(file.size/1024/1024).toFixed(2)+' MB. Il riconoscimento sarà collegato in una fase successiva.';
+  } else fileInfo.textContent='Formato non supportato. Scegli un PDF, PNG o JPG.';
+});
+const staffSvg=document.getElementById('staffSvg');
+const noteReference=document.getElementById('noteReference');
+const clefName=document.getElementById('clefName');
+const staffCaption=document.getElementById('staffCaption');
+const clefs={
+  treble:{name:'Chiave di violino',caption:'Linee dal basso: Mi4 · Sol4 · Si4 · Re5 · Fa5',bottom:['Mi4','Fa4','Sol4','La4','Si4','Do5','Re5','Mi5','Fa5'],clef:'𝄞'},
+  bass:{name:'Chiave di basso',caption:'Linee dal basso: Sol2 · Si2 · Re3 · Fa3 · La3',bottom:['Sol2','La2','Si2','Do3','Re3','Mi3','Fa3','Sol3','La3'],clef:'𝄢'}
+};
+function renderAtlas(which){
+  const data=clefs[which];
+  clefName.textContent=data.name;staffCaption.textContent=data.caption;
+  staffSvg.innerHTML='';
+  for(let i=0;i<5;i++){
+    const y=112-i*18;
+    staffSvg.innerHTML+=`<line x1="30" y1="${y}" x2="490" y2="${y}" stroke="#8f8174" stroke-width="1.2"/>`;
+  }
+  staffSvg.innerHTML+=`<text x="43" y="91" font-size="75" fill="#806b59" font-family="serif">${data.clef}</text>`;
+  const positions=[112,103,94,85,76,67,58,49,40];
+  data.bottom.forEach((note,i)=>{
+    const x=150+i*39,y=positions[i];
+    if(i%2===0 && (i===0||i===8)) staffSvg.innerHTML+=`<line x1="${x-12}" y1="${y}" x2="${x+12}" y2="${y}" stroke="#8f8174" stroke-width="1"/>`;
+    staffSvg.innerHTML+=`<ellipse cx="${x}" cy="${y}" rx="7" ry="5" transform="rotate(-18 ${x} ${y})" fill="#51443a"/>`;
+    staffSvg.innerHTML+=`<text x="${x}" y="137" text-anchor="middle" font-size="10" fill="#887b6e">${note}</text>`;
+  });
+  noteReference.innerHTML=data.bottom.map((note,i)=>`<div style="background:#f4eee5;border-radius:9px;padding:9px 5px;text-align:center"><strong style="display:block;font-size:12px">${note}</strong><span style="font-size:10px;color:#887b6e">${i%2===0?'linea':'spazio'}</span></div>`).join('');
+}
+document.getElementById('trebleBtn').addEventListener('click',()=>{renderAtlas('treble');document.getElementById('trebleBtn').className='btn';document.getElementById('bassBtn').className='btn secondary'});
+document.getElementById('bassBtn').addEventListener('click',()=>{renderAtlas('bass');document.getElementById('bassBtn').className='btn';document.getElementById('trebleBtn').className='btn secondary'});
+renderAtlas('treble');
+const rhythmItems=[
+  ['𝅝','Semibreve','4/4'],
+  ['𝅗𝅥','Minima','2/4'],
+  ['♩','Semiminima','1/4'],
+  ['♪','Croma','1/8'],
+  ['♫','Semicroma','1/16'],
+  ['𝄻','Pausa di semibreve','4/4'],
+  ['𝄼','Pausa di minima','2/4'],
+  ['𝄽','Pausa di semiminima','1/4']
+];
+document.getElementById('rhythmReference').innerHTML=rhythmItems.map(([symbol,name,value])=>`<div style="display:flex;align-items:center;gap:14px;padding:9px 12px;background:#f8f4ed;border-radius:10px"><span style="font-family:serif;font-size:26px;width:35px;text-align:center">${symbol}</span><span style="font-size:13px;flex:1">${name}</span><strong style="font-size:12px;color:#887b6e">${value}</strong></div>`).join('');
+const keyboard=document.getElementById('keyboard');
+const notes=['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
+for(let octave=3;octave<=4;octave++){
+  notes.forEach((note,index)=>{
+    const key=document.createElement('button');
+    key.type='button';key.className='key'+([1,3,6,8,10].includes(index)?' black':'');
+    key.textContent=([0,2,4,5,7,9,11].includes(index)?note:'');
+    if(note==='Do'&&octave===4)key.title='Do centrale';
+    key.setAttribute('aria-label',note+' '+octave);
+    key.addEventListener('click',()=>{keyboard.querySelectorAll('.key').forEach(k=>k.classList.remove('selected'));key.classList.add('selected')});
+    keyboard.appendChild(key);
+  });
+}
+</script>
+</body>
+</html>
