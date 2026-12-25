@@ -435,7 +435,7 @@ html,body,button,a,input,select,textarea,label{touch-action:manipulation}
         <p class="e1-sub">da leggere nota dopo nota</p>
         <div class="e1-actions">
           <button class="e1-pill e1-pill-main" id="sendToLearnBtn" type="button" disabled>Impara</button>
-          <button class="e1-pill" id="exportNoteSheetPdfBtn" type="button" disabled>Stampa / PDF</button>
+          <button class="e1-pill" id="exportNoteSheetPdfBtn" type="button" disabled>PDF</button>
           <button class="e1-link" id="addScore" type="button">Carica uno spartito</button>
           <button class="e1-link" id="newBlankScoreBtn" type="button">Nuovo vuoto</button>
         </div>
@@ -585,7 +585,7 @@ html,body,button,a,input,select,textarea,label{touch-action:manipulation}
           <div class="pdf-sheet-box" id="printableSheetBox">
             <div class="pdf-sheet-head">
               <div>
-                <h3 style="font-family:Georgia,serif;font-weight:400;font-size:22px;margin:0">Stampa / PDF</h3>
+                <h3 style="font-family:Georgia,serif;font-weight:400;font-size:22px;margin:0">PDF</h3>
                 <div class="selected-meta" id="printableSheetMeta">Anteprima pronta per il PDF</div>
               </div>
               <div class="toolbar-group">
@@ -609,7 +609,6 @@ html,body,button,a,input,select,textarea,label{touch-action:manipulation}
                   </select>
                 </label>
                 <button class="btn small" id="pdfBoxDownloadBtn" type="button">↓ PDF</button>
-                <button class="btn secondary small" id="pdfBoxPrintBtn" type="button">🖨 Stampa A4</button>
               </div>
             </div>
             <div id="printableSheetRows" class="pdf-rows-container"></div>
@@ -3480,7 +3479,6 @@ function triggerPrintSheet() {
 
 exportNoteSheetPdfBtn.addEventListener('click', downloadNoteSheetPdf);
 document.getElementById('pdfBoxDownloadBtn').addEventListener('click', downloadNoteSheetPdf);
-document.getElementById('pdfBoxPrintBtn').addEventListener('click', triggerPrintSheet);
 sheetShowOctaveEl.addEventListener('change', renderPrintableNoteSheet);
 if (sheetShowLyricsEl) sheetShowLyricsEl.addEventListener('change', renderPrintableNoteSheet);
 sheetGrandStaffEl.addEventListener('change', renderPrintableNoteSheet);
