@@ -379,13 +379,118 @@ html,body,button,a,input,select,textarea,label{touch-action:manipulation}
   .home-row-meta{max-width:30%}
   .nav{gap:12px}
 }
+
+/* Spartiti confermata + Impara compatta + Yamaha YPT-260 */
+.e1-actions{row-gap:4px}.e1-link{font-size:13px;padding:7px 2px;min-height:36px}
+.score-title-row{display:flex;align-items:center;gap:10px;flex-wrap:nowrap}
+#renameScoreBtn{width:34px;height:34px;border-radius:50%;padding:0;display:grid;place-items:center;background:#efe5d8;color:var(--terra-dark);font-size:15px;flex:0 0 auto}
+.score-correct-row{display:flex;align-items:center;gap:18px;margin:8px 0 0;padding-bottom:14px;border-bottom:1px solid #e6d5c0}
+.score-correct-row button{border:0;background:transparent;color:#77695c;font-size:13px;padding:4px 0;text-decoration:underline;text-underline-offset:4px}
+.score-correct-row button:hover{color:var(--terra-dark)}
+#scoreWorkspace .omr-grid{margin-top:0}
+#scoreWorkspace .omr-grid>div:last-child{min-width:0}
+#noteEditorDrawer{margin-top:14px}
+.pdf-sheet-head{display:block}
+.pdf-page-line{color:#77695c;font-size:13px;margin-bottom:12px}
+.pdf-controls-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.pdf-controls-row .toolbar-group{flex:1;justify-content:flex-start}
+#pdfBoxDownloadBtn{margin-left:auto;border-radius:999px;padding:10px 28px}
+.octave-switch{position:relative;display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink)}
+.octave-switch input{appearance:none;width:42px;height:24px;border-radius:999px;background:#d9c8b6;position:relative;cursor:pointer;transition:.2s;margin:0}
+.octave-switch input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fffdf8;transition:.2s}
+.octave-switch input:checked{background:#a85a40}.octave-switch input:checked::after{left:21px}
+.library-load-more{border:0;background:transparent;color:#77695c;font-size:13px;padding:14px 2px;text-align:left;width:100%}
+.yamaha-panel{margin-top:14px;border-top:1px solid #e6d5c0;padding-top:12px;display:grid;gap:8px}
+.yamaha-fit{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:#5f5044}
+.yamaha-fit strong{color:#5d7350}.yamaha-fit.warn strong{color:#96543d}
+.yamaha-settings{font-size:12.5px;color:#77695c}
+.yamaha-settings summary{cursor:pointer;color:#77695c;padding:4px 0}
+.yamaha-settings-grid{display:flex;flex-wrap:wrap;gap:8px 18px;padding:8px 0 2px}
+.home-fit{margin:22px 0 4px;border-top:1px solid #ddd0bf;border-bottom:1px solid #ddd0bf;padding:16px 2px}
+.home-fit-title{font-family:Georgia,serif;font-size:20px;margin-bottom:5px}
+.home-fit-status{font-size:13px;color:#5d7350;font-weight:650}.home-fit-status.warn{color:#96543d}
+.home-fit-meta{font-size:12.5px;color:var(--muted);margin-top:4px}
+.mini-keys{position:relative;height:34px;margin-top:12px;background:#fffdf8;border:1px solid #ddd0bf;overflow:hidden}
+.mini-keys .mk-white{position:absolute;top:0;bottom:0;border-right:1px solid #e0d4c2;background:#fffdf8}
+.mini-keys .mk-black{position:absolute;top:0;height:58%;background:#2e2620;z-index:2}
+.mini-keys .mk-mark{position:absolute;top:0;bottom:0;background:rgba(185,111,82,.55);z-index:3}
+#learn .e1-hero{margin-bottom:0}
+#learn .card{position:relative;z-index:2;margin:-46px clamp(6px,2vw,20px) 0;background:#fffaf1;border:1px solid #e6d5c0;border-radius:16px;box-shadow:0 18px 38px rgba(74,36,23,.14)}
+.learn-hand{font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--terra-dark);font-weight:700}
+#learn .selection-bar{background:transparent;border:0;border-bottom:1px solid #e6d5c0;border-radius:0;padding:4px 0 14px;margin-bottom:12px;align-items:flex-end}
+#learn .selected-note{font-size:clamp(48px,13vw,72px);line-height:.95;color:#4a2417;font-weight:700;letter-spacing:-2px}
+.learn-where{font-size:13px;color:#5d7350;font-weight:600;margin-top:6px}
+.learn-main-controls{display:flex;justify-content:center;gap:10px;margin:14px 0 4px}
+.learn-main-controls .btn{border-radius:999px;padding:9px 22px;font-size:13px}
+#learn .staff-stage{background:#fffefa;border:0;border-radius:12px;padding:6px 2px;overflow:hidden}
+#learn .keyboard-wrap{background:transparent;padding:0;margin-top:18px;overflow:hidden}
+.keyboard-head{width:100%;display:flex;justify-content:space-between;gap:12px;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--terra-dark);font-weight:700;margin-bottom:8px}
+.keyboard-head span:last-child{color:var(--muted);letter-spacing:.02em;text-transform:none;font-weight:500}
+#learn .keyboard{min-width:0;height:78px;width:100%}
+#learn .key{min-width:0;max-width:none;font-size:0;padding:0 0 3px;border-radius:0 0 3px 3px}
+#learn .key.black{flex:0 0 7px;min-width:5px;max-width:9px;margin:0 -3.5px;height:58%}
+#learn .key-caption{display:none}
+.around-label{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--terra-dark);font-weight:700;margin:18px 0 8px}
+.around-keys{position:relative;display:flex;height:92px}
+.around-key{position:relative;flex:1;border:1px solid #d6cec3;background:#fffdf8;border-radius:0 0 7px 7px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;font-size:12px;color:#77695c;min-width:0}
+.around-key.selected{background:#e8c6b5;color:var(--terra-dark);font-weight:700}
+.around-black{position:absolute;top:0;width:7.5%;height:56%;transform:translateX(-50%);background:#2e2620;border:1px solid #211a16;border-radius:0 0 5px 5px;z-index:2;padding:0}
+.around-black.selected{background:var(--terra)}
+.learn-discreet{margin-top:16px;border-top:1px solid #e6d5c0;padding-top:12px;color:#77695c;font-size:12.5px}
+.learn-discreet summary{cursor:pointer;padding:4px 0}
+#activeScoreStudyPanel{background:transparent!important;border:0!important;border-bottom:1px solid #e6d5c0!important;border-radius:0!important;padding:10px 0!important}
+.ab-loop{display:flex;flex-wrap:wrap;gap:7px;align-items:center;font-size:12px;color:var(--muted)}
+.ab-loop .btn{padding:6px 10px}
+.chord-panel{margin-top:28px}
+.chord-choices{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chord-choices button{border:1px solid #d9c8b6;background:#f4eee5;border-radius:999px;padding:8px 14px;font-size:13px;color:var(--ink)}
+.chord-choices button.active{background:#a85a40;border-color:#a85a40;color:#fff}
+.chord-detail{font-size:14px;color:#5f5044;line-height:1.6}
+@media(max-width:520px){
+ #learn .card{margin:-38px 0 0;padding:16px 14px}
+ #learn .keyboard{height:68px}.around-keys{height:82px}
+ .e1-actions{gap:8px}.e1-pill{padding:9px 18px}
+ .pdf-controls-row{gap:10px}#pdfBoxDownloadBtn{padding:9px 22px}
+}
+@media print{.yamaha-panel,.score-correct-row,.library-load-more{display:none!important}}
+
+/* Rifinitura proporzioni Impara/Spartiti */
+.e1-links{display:flex;gap:20px;flex-basis:100%}
+.pdf-controls-row{flex-wrap:nowrap;gap:10px}.pdf-controls-row .toolbar-group{flex:0 1 auto;flex-wrap:nowrap;gap:10px}
+.sheet-per-row{white-space:nowrap}.sheet-per-row-input{width:44px}
+#learn .card{display:flex;flex-direction:column;min-width:0;overflow:hidden}
+#learn .card>*{min-width:0;max-width:100%}
+#learn .selection-bar{order:1}#learn .staff-stage{order:2}#learn .learn-main-controls{order:3}
+#learn .keyboard-wrap{order:4;width:100%;min-width:0}
+#learn>.card>.studio-toolbar{order:5;margin-top:18px;border-top:1px solid #e6d5c0;padding-top:14px}
+#learn #activeScoreStudyPanel{order:6}
+.keyboard-head{flex-wrap:wrap}.keyboard-head span:first-child{letter-spacing:.12em}
+#learn select{max-width:100%}
+#studyNoteChips{max-height:132px;overflow-y:auto}
+@media(max-width:520px){.pdf-controls-row{gap:7px}.pdf-controls-row .toolbar-group{gap:7px}.octave-switch{gap:5px;font-size:12.5px}.sheet-per-row{font-size:12.5px;gap:4px}#pdfBoxDownloadBtn{padding:9px 18px}}
+
+/* Impostazioni ingranaggio */
+.settings-gear{border:0;background:transparent;color:var(--terra-dark);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px;padding:0}
+.settings-gear:hover,.settings-gear:active{background:#efe5d8}
+.settings-backdrop{position:fixed;inset:0;background:rgba(44,35,28,.45);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:18px;z-index:70}
+.settings-backdrop.open{display:flex}
+.settings-modal{width:100%;max-width:420px;background:#fffaf1;border:1px solid #e6d5c0;border-top:10px solid #4a2417;border-radius:18px;box-shadow:var(--shadow);padding:22px}
+.settings-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.settings-head h3{font-family:Georgia,serif;font-size:24px;font-weight:400;margin:0}
+.settings-close{border:0;background:#efe5d8;color:var(--ink);width:34px;height:34px;border-radius:50%;font-size:16px}
+.settings-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 0;border-bottom:1px solid #e6d5c0}
+.settings-row:last-child{border-bottom:0}
+.settings-row label{font-size:14px;color:var(--ink)}
+.settings-row small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.settings-row .sheet-per-row-input{width:58px;height:38px}
+.keyboard-head,.learn-discreet{padding-left:2px;padding-right:2px}
 </style>
 </head>
 <body>
 <div class="app">
 <header class="topbar">
   <div class="brand"><span class="brand-mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2.5" y="5.5" width="19" height="13" rx="2.2" fill="#fffdf8"/><line x1="6.3" y1="5.5" x2="6.3" y2="18.5" stroke="#40352d" stroke-width="1"/><line x1="10.1" y1="5.5" x2="10.1" y2="18.5" stroke="#40352d" stroke-width="1"/><line x1="13.9" y1="5.5" x2="13.9" y2="18.5" stroke="#40352d" stroke-width="1"/><line x1="17.7" y1="5.5" x2="17.7" y2="18.5" stroke="#40352d" stroke-width="1"/><rect x="5.1" y="5.5" width="2.4" height="7.5" rx="0.6" fill="#40352d"/><rect x="8.9" y="5.5" width="2.4" height="7.5" rx="0.6" fill="#40352d"/><rect x="16.5" y="5.5" width="2.4" height="7.5" rx="0.6" fill="#40352d"/></svg></span><span>Piano Studio</span></div>
-  <div class="topbar-actions"><div class="top-note">Uno spazio per la musica, passo dopo passo</div><button class="header-auth-btn" id="headerAuthBtn" type="button" aria-haspopup="dialog">🔒 Accedi / Registrati</button></div>
+  <div class="topbar-actions"><div class="top-note">Uno spazio per la musica, passo dopo passo</div><button class="settings-gear" id="settingsGearBtn" type="button" aria-label="Impostazioni" title="Impostazioni">⚙</button><button class="header-auth-btn" id="headerAuthBtn" type="button" aria-haspopup="dialog">🔒 Accedi / Registrati</button></div>
 </header>
 <div class="layout">
   <aside class="sidebar">
@@ -411,6 +516,12 @@ html,body,button,a,input,select,textarea,label{touch-action:manipulation}
       </button>
       <input id="fileInput" type="file" accept=".mid,.midi,.pdf,.xml,.musicxml,image/png,image/jpeg,image/webp">
       <div class="file-info" id="fileInfo" aria-live="polite"></div>
+      <div class="home-fit" id="homeFitPanel" hidden>
+        <div class="home-fit-title" id="homeFitTitle">Suonabile sulla tua?</div>
+        <div class="home-fit-status" id="homeFitStatus"></div>
+        <div class="home-fit-meta" id="homeFitMeta"></div>
+        <div class="mini-keys" id="homeFitKeys" aria-hidden="true"></div>
+      </div>
       <div class="home-staff" aria-hidden="true">
         <span class="home-staff-label">Sopra ogni nota</span>
         <svg viewBox="0 0 700 120" role="img" aria-label="Esempio: Do3, Sol3, Do4 e Mi4 scritti sopra le note">
@@ -439,8 +550,8 @@ html,body,button,a,input,select,textarea,label{touch-action:manipulation}
         <div class="e1-actions">
           <button class="e1-pill e1-pill-main" id="sendToLearnBtn" type="button" disabled>Impara</button>
           <button class="e1-pill" id="exportNoteSheetPdfBtn" type="button" disabled>PDF</button>
-          <button class="e1-link" id="addScore" type="button">Carica uno spartito</button>
-          <button class="e1-link" id="newBlankScoreBtn" type="button">Nuovo vuoto</button>
+          <span class="e1-links"><button class="e1-link" id="addScore" type="button">Carica uno spartito</button>
+          <button class="e1-link" id="newBlankScoreBtn" type="button">Nuovo vuoto</button></span>
         </div>
       </div>
 
@@ -492,7 +603,7 @@ html,body,button,a,input,select,textarea,label{touch-action:manipulation}
           <span class="selected-meta"><strong id="libraryHeading">Archivio locale</strong></span>
           <input id="librarySearchInput" class="library-search" type="search" placeholder="Cerca..." aria-label="Cerca brano nell'archivio">
         </div>
-        <div id="libraryList" class="library-list"></div>
+        <div id="libraryList" class="library-list"></div><button class="library-load-more" id="libraryLoadMoreBtn" type="button">Carica un altro spartito…</button>
       </div>
 
       <div class="paper-preview" id="scoresEmptyState">
@@ -506,11 +617,22 @@ html,body,button,a,input,select,textarea,label{touch-action:manipulation}
         <div class="card">
           <div class="studio-toolbar">
             <div>
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <div class="score-title-row">
                 <h2 id="loadedFileName" style="margin-bottom:4px">Spartito caricato</h2>
-                <button class="btn secondary small" id="renameScoreBtn" type="button" title="Rinomina brano">✎ Rinomina</button>
+                <button id="renameScoreBtn" type="button" title="Rinomina brano" aria-label="Rinomina brano">✎</button>
               </div>
               <p id="loadedFileMeta" style="margin:0">Pronto per l'analisi</p>
+              <div class="score-correct-row">
+                <button id="correctNoteBtn" type="button">Correggi una nota</button>
+                <button id="addManualNoteBtn" type="button">+ Aggiungi nota</button>
+              </div>
+              <div class="yamaha-panel" id="yamahaPanel" hidden>
+                <div class="yamaha-fit" id="yamahaFit"></div>
+                <details class="yamaha-settings">
+                  <summary>Impostazioni YPT-260 per questo brano</summary>
+                  <div class="yamaha-settings-grid" id="yamahaSettingsGrid"></div>
+                </details>
+              </div>
             </div>
             <div class="toolbar-group" id="pdfPageControls" style="display:none">
               <button class="btn secondary small" id="prevPageBtn" type="button">← Pagina prec.</button>
@@ -534,7 +656,7 @@ html,body,button,a,input,select,textarea,label{touch-action:manipulation}
             </div>
 
             <div>
-              <div class="eyebrow" style="margin-bottom:8px">Correggi una nota</div>
+              
 
               <div class="editor-drawer" id="noteEditorDrawer" style="display:none">
                 <div class="selected-meta"><strong id="editorTitle">Modifica elemento selezionato</strong></div>
@@ -580,24 +702,23 @@ html,body,button,a,input,select,textarea,label{touch-action:manipulation}
                 </div>
               </div>
 
-              <div style="margin-top:14px"><button class="btn secondary small" id="addManualNoteBtn" type="button">＋ Aggiungi nota</button></div>
+              
             </div>
           </div>
 
           <div class="pdf-sheet-box" id="printableSheetBox">
             <div class="pdf-sheet-head">
-              <div>
-                <h3 style="font-family:Georgia,serif;font-weight:400;font-size:22px;margin:0">PDF</h3>
-                <div class="selected-meta" id="printableSheetMeta">Anteprima pronta per il PDF</div>
-              </div>
+              <div class="pdf-page-line" id="printableSheetMeta">Pagina 1</div>
+              <div class="pdf-controls-row">
               <div class="toolbar-group">
-                <label class="selected-meta" style="display:inline-flex;align-items:center;gap:5px">
+                <label class="octave-switch">
                   <input type="checkbox" id="sheetShowOctave" checked> Ottava
                 </label>
                 <input type="checkbox" id="sheetShowLyrics" checked hidden>
                 <input type="checkbox" id="sheetGrandStaff" checked hidden>
-                <label class="sheet-per-row"><input id="sheetEventsPerRow" class="sheet-per-row-input" type="number" inputmode="numeric" min="2" max="20" step="1" value="6" aria-label="Note per riga"> <span>note per riga</span></label>
-                <button class="btn small" id="pdfBoxDownloadBtn" type="button">↓ PDF</button>
+                
+              </div>
+                <button class="btn small" id="pdfBoxDownloadBtn" type="button">PDF</button>
               </div>
             </div>
             <div id="printableSheetRows" class="pdf-rows-container"></div>
@@ -649,11 +770,25 @@ html,body,button,a,input,select,textarea,label{touch-action:manipulation}
         <article class="feature"><div class="feature-icon">⌁</div><h3>Legature</h3><p>La legatura di valore unisce la durata di note della stessa altezza; quella di fraseggio indica continuità esecutiva.</p></article>
         <article class="feature"><div class="feature-icon">𝄽</div><h3>Battute e chiavi</h3><p>Stanghette, indicazioni di tempo e chiavi forniscono il contesto necessario a interpretare correttamente le note.</p></article>
       </div>
+      <div class="chord-panel card">
+        <div class="eyebrow">Sulla tua tastiera</div>
+        <h2>Accordi</h2>
+        <div class="chord-choices" id="chordChoices"></div>
+        <div class="chord-detail" id="chordDetail"></div>
+        <div class="mini-keys" id="chordKeys" aria-hidden="true"></div>
+      </div>
     </section>
 
     <section class="view" id="learn">
-      <div class="eyebrow">Allenati con calma</div>
-      <h1>Impara a suonarlo</h1>
+      <div class="e1-hero">
+        <div class="e1-kicker">Piano Studio</div>
+        <h1>Impara</h1>
+        <p class="e1-sub">una nota alla volta</p>
+        <div class="e1-actions">
+          <button class="e1-pill e1-pill-main" id="learnScorePill" type="button">Scegli un brano</button>
+          <button class="e1-pill" id="learnPagePill" type="button">Battuta 1</button>
+        </div>
+      </div>
 
       <div class="card">
         <div class="studio-toolbar">
@@ -694,39 +829,68 @@ html,body,button,a,input,select,textarea,label{touch-action:manipulation}
               <button class="btn secondary small" id="nextStudyNoteBtn" type="button">Succ. →</button>
               <button class="btn small" id="playScoreSeqBtn" type="button">▶ Riproduci</button>
               <button class="btn secondary small" id="stopScoreSeqBtn" type="button">■ Stop</button>
+              <span class="ab-loop">
+                <button class="btn secondary small" id="loopSetABtn" type="button">A qui</button>
+                <button class="btn secondary small" id="loopSetBBtn" type="button">B qui</button>
+                <span id="loopRangeLabel">Ripeti A–B</span>
+                <label style="display:inline-flex;align-items:center;gap:4px"><input type="checkbox" id="metronomeToggle"> Metronomo</label>
+              </span>
             </div>
           </div>
           <div class="note-chips" id="studyNoteChips"></div>
         </div>
 
         <div class="selection-bar" aria-live="polite">
-          <div class="selected-readout">
-            <span class="selected-note" id="selectedNoteName">Do4</span>
-            <span class="selected-meta" id="selectedNoteMeta">Chiave di violino · Do centrale · MIDI 60</span>
+          <div>
+            <div class="learn-hand" id="learnHandLabel">Nota</div>
+            <div class="selected-readout">
+              <span class="selected-note" id="selectedNoteName">Do4</span>
+              <span class="selected-meta" id="selectedNoteMeta">Chiave di violino · Do centrale · MIDI 60</span>
+            </div>
+            <div class="learn-where" id="learnWhere"></div>
           </div>
-          <label class="selected-meta">Tasti pianola
-            <select id="keyboardKeysSelect" class="styled-select" aria-label="Quanti tasti ha la tua pianola">
-              <option value="49">49 tasti</option>
-              <option value="61" selected>61 tasti (Yamaha YPT-260)</option>
-              <option value="76">76 tasti</option>
-              <option value="88">88 tasti</option>
-            </select>
-          </label>
           <div class="selected-meta" id="selectedRangeHint"></div>
         </div>
 
         <div class="staff-stage">
           <svg id="interactiveStaffSvg" viewBox="0 0 760 215" role="img" aria-label="Pentagramma interattivo" style="width:100%;max-width:100%;height:auto;display:block"></svg>
         </div>
+        <div class="learn-main-controls">
+          <button class="btn secondary" id="learnPrevMainBtn" type="button">‹ Prec.</button>
+          <button class="btn" id="learnPlayMainBtn" type="button">▶ Suona</button>
+          <button class="btn secondary" id="learnNextMainBtn" type="button">Succ. ›</button>
+        </div>
 
         <div class="keyboard-wrap">
+          <div class="keyboard-head"><span id="keyboardHeadLabel">Tastiera · 61 tasti</span><span id="keyboardRangeLabel">Do2 — Do7</span></div>
           <div class="keyboard" id="keyboard" role="group" aria-label="Tastiera virtuale"></div>
           <div class="key-caption" id="keyCaption"></div>
+          <div class="around-label">Intorno alla nota</div>
+          <div class="around-keys" id="aroundKeys" role="group" aria-label="Ottava intorno alla nota"></div>
+          <div class="learn-discreet">Mano · Velocità · <span id="learnPianolaMeta">Pianola 61 tasti</span></div>
         </div>
       </div>
     </section>
   </main>
 </div>
+</div>
+<div class="settings-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+  <div class="settings-modal">
+    <div class="settings-head"><h3 id="settingsTitle">Impostazioni</h3><button class="settings-close" id="settingsCloseBtn" type="button" aria-label="Chiudi impostazioni">✕</button></div>
+    <div class="settings-row">
+      <label for="sheetEventsPerRow">Note per riga<small>Nello spartito e nel PDF</small></label>
+      <input id="sheetEventsPerRow" class="sheet-per-row-input" type="number" inputmode="numeric" min="2" max="20" step="1" value="6" aria-label="Note per riga">
+    </div>
+    <div class="settings-row">
+      <label for="keyboardKeysSelect">Tasti pianola<small>La tastiera si adatta alla tua</small></label>
+      <select id="keyboardKeysSelect" class="styled-select" aria-label="Quanti tasti ha la tua pianola">
+        <option value="49">49 tasti</option>
+        <option value="61" selected>61 tasti · YPT-260</option>
+        <option value="76">76 tasti</option>
+        <option value="88">88 tasti</option>
+      </select>
+    </div>
+  </div>
 </div>
 
 <script type="module">
@@ -741,11 +905,30 @@ function switchView(viewId) {
 document.querySelectorAll('[data-view]').forEach(button => {
   button.addEventListener('click', () => switchView(button.dataset.view));
 });
+function openSettings() {
+  const modal = document.getElementById('settingsModal');
+  modal.hidden = false; modal.classList.add('open');
+  setTimeout(() => document.getElementById('settingsCloseBtn')?.focus(), 40);
+}
+function closeSettings() {
+  const modal = document.getElementById('settingsModal');
+  modal.classList.remove('open'); modal.hidden = true;
+  document.getElementById('settingsGearBtn')?.focus();
+}
+document.getElementById('settingsGearBtn')?.addEventListener('click', openSettings);
+document.getElementById('settingsCloseBtn')?.addEventListener('click', closeSettings);
+document.getElementById('settingsModal')?.addEventListener('click', e => { if (e.target === e.currentTarget) closeSettings(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('settingsModal')?.classList.contains('open')) closeSettings(); });
+(function restoreNotesPerRow() {
+  const saved = Number(localStorage.getItem('piano_studio_notes_per_row'));
+  const input = document.getElementById('sheetEventsPerRow');
+  if (input && saved >= 2 && saved <= 20) input.value = String(Math.round(saved));
+})();
 document.querySelectorAll('[data-home-go]').forEach(button => {
   button.addEventListener('click', () => {
     const go = button.dataset.homeGo;
-    switchView(go === 'pianola' ? 'learn' : go);
-    if (go === 'pianola') setTimeout(() => document.getElementById('keyboardKeysSelect')?.focus(), 60);
+    if (go === 'pianola') { openSettings(); return; }
+    switchView(go);
   });
 });
 function updateHomeMeta() {
@@ -1015,6 +1198,9 @@ function buildKeyboard() {
   keyboardEl.setAttribute('aria-label', `Tastiera virtuale ${keyboardKeys} tasti da ${rangeTxt}`);
   const cap = document.getElementById('keyCaption');
   if (cap) cap.textContent = `Tastiera virtuale ${keyboardKeys} tasti (${rangeTxt}) · impostazione salvata`;
+  const kh = document.getElementById('keyboardHeadLabel'); if (kh) kh.textContent = `Tastiera · ${keyboardKeys} tasti`;
+  const kr = document.getElementById('keyboardRangeLabel'); if (kr) kr.textContent = rangeTxt.replace(' – ', ' — ');
+  const lp = document.getElementById('learnPianolaMeta'); if (lp) lp.textContent = `Pianola ${keyboardKeys} tasti`;
   const hint = document.getElementById('selectedRangeHint');
   if (hint) hint.textContent = `Tastiera PC: A S D F G H J K (Do4 – Do5) · Virtuale: ${rangeTxt} · ${keyboardKeys} tasti`;
   for (let midi = MIN_MIDI; midi <= MAX_MIDI; midi++) {
@@ -1030,6 +1216,8 @@ function buildKeyboard() {
     keyboardEl.appendChild(btn);
     keyElementsByMidi.set(midi, btn);
   }
+  if (typeof renderAroundKeys === 'function') renderAroundKeys();
+  if (typeof updateYamahaPanels === 'function') updateYamahaPanels();
 }
 
 document.getElementById('keyboardKeysSelect')?.addEventListener('change', e => {
@@ -1338,10 +1526,9 @@ function updateSelectionUI(source, customLabel = null) {
     el.classList.toggle('selected', selectedSet.has(midi));
   });
 
-  const activeKey = keyElementsByMidi.get(primaryMidi);
-  if (activeKey) {
-    activeKey.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-  }
+  const where = document.getElementById('learnWhere');
+  if (where && typeof whereIsNote === 'function') where.textContent = whereIsNote(primaryMidi);
+  if (typeof renderAroundKeys === 'function') renderAroundKeys();
 
   renderInteractiveStaff();
 }
@@ -1385,6 +1572,175 @@ staffSourceModeBtn.addEventListener('click', () => {
 });
 
 document.getElementById('replayNoteBtn').addEventListener('click', () => (selectedMidis.length ? selectedMidis : [selectedMidi]).forEach(m => triggerSound(m)));
+
+
+// =========================================================================
+// Yamaha YPT-260 / pianola: estensione, posizione nota, accordi
+// =========================================================================
+function scoreMidiRange(notes) {
+  const midis = (notes || []).map(n => n.midi).filter(m => Number.isFinite(m));
+  if (!midis.length) return null;
+  return { min: Math.min(...midis), max: Math.max(...midis), count: midis.length };
+}
+function renderMiniKeys(el, marks = []) {
+  if (!el) return;
+  const [lo, hi] = KEYBOARD_RANGES[keyboardKeys] || [36, 96];
+  const whites = [];
+  for (let m = lo; m <= hi; m++) if (!noteFromMidi(m).isBlack) whites.push(m);
+  const whiteW = 100 / Math.max(1, whites.length);
+  const whiteIndex = new Map(whites.map((m, i) => [m, i]));
+  let html = whites.map((m, i) => `<span class="mk-white" style="left:${i * whiteW}%;width:${whiteW}%"></span>`).join('');
+  for (let m = lo; m <= hi; m++) {
+    if (!noteFromMidi(m).isBlack) continue;
+    const prevWhite = whiteIndex.get(m - 1);
+    if (prevWhite == null) continue;
+    html += `<span class="mk-black" style="left:${(prevWhite + 1) * whiteW - whiteW * .32}%;width:${whiteW * .64}%"></span>`;
+  }
+  marks.filter(m => m >= lo && m <= hi).forEach(m => {
+    const anchor = noteFromMidi(m).isBlack ? whiteIndex.get(m - 1) : whiteIndex.get(m);
+    if (anchor == null) return;
+    const left = noteFromMidi(m).isBlack ? (anchor + 1) * whiteW - whiteW * .32 : anchor * whiteW;
+    const width = noteFromMidi(m).isBlack ? whiteW * .64 : whiteW;
+    html += `<span class="mk-mark" style="left:${left}%;width:${width}%"></span>`;
+  });
+  el.innerHTML = html;
+}
+function fitTextFor(notes, title) {
+  const range = scoreMidiRange(notes);
+  const [lo, hi] = KEYBOARD_RANGES[keyboardKeys] || [36, 96];
+  if (!range) return null;
+  const below = (notes || []).filter(n => n.midi < lo).length;
+  const above = (notes || []).filter(n => n.midi > hi).length;
+  const fits = below === 0 && above === 0;
+  return { range, lo, hi, below, above, fits,
+    status: fits ? `✓ Tutte le note entrano nei ${keyboardKeys} tasti` : `⚠ ${below + above} note fuori tastiera`,
+    meta: `${title ? title + ' · ' : ''}Estensione del brano: ${noteFromMidi(range.min).fullName} – ${noteFromMidi(range.max).fullName} · La tua pianola: ${noteFromMidi(lo).fullName} – ${noteFromMidi(hi).fullName}` };
+}
+function updateYamahaPanels() {
+  try {
+    const currentNotes = (typeof currentScoreState !== 'undefined' && currentScoreState.notes) || [];
+    const panel = document.getElementById('yamahaPanel');
+    const fitEl = document.getElementById('yamahaFit');
+    const fit = fitTextFor(currentNotes, '');
+    if (panel && fitEl) {
+      panel.hidden = !fit;
+      if (fit) {
+        const suggest = fit.above && !fit.below ? -12 : (fit.below && !fit.above ? 12 : 0);
+        fitEl.className = 'yamaha-fit' + (fit.fits ? '' : ' warn');
+        fitEl.innerHTML = `<strong>${fit.status}</strong><span>${fit.meta}</span>` +
+          (suggest ? `<button class="btn small" type="button" data-transpose-octave="${suggest}">Trasponi ${suggest > 0 ? '+12' : '−12'}</button>` : '') +
+          (!fit.fits && !suggest ? `<button class="btn small" type="button" data-transpose-octave="-12">Trasponi −12</button><button class="btn secondary small" type="button" data-transpose-octave="12">Trasponi +12</button>` : '');
+        fitEl.querySelectorAll('[data-transpose-octave]').forEach(b => b.addEventListener('click', () => transposeCurrentScore(Number(b.dataset.transposeOctave))));
+        const grid = document.getElementById('yamahaSettingsGrid');
+        if (grid) {
+          const bpm = document.getElementById('tempoSlider')?.value || '80';
+          const tr = currentScoreState.transposeSemitones || 0;
+          grid.innerHTML = `<span><strong>Voce:</strong> Portable Grand</span><span><strong>Panel Sustain:</strong> sì</span><span><strong>Tempo:</strong> ${bpm} BPM</span><span><strong>Trasposizione:</strong> ${tr > 0 ? '+' : ''}${tr}</span><span><strong>Duo:</strong> no</span>`;
+        }
+      }
+    }
+    const homePanel = document.getElementById('homeFitPanel');
+    if (homePanel) {
+      const latest = currentNotes.length ? { title: currentScoreState.title, notes: currentNotes } : ((typeof savedLibrary !== 'undefined' && savedLibrary[0]) || null);
+      const homeFit = latest ? fitTextFor(latest.notes, '') : null;
+      homePanel.hidden = !homeFit;
+      if (homeFit) {
+        document.getElementById('homeFitTitle').textContent = latest.title || 'Suonabile sulla tua?';
+        const st = document.getElementById('homeFitStatus');
+        st.textContent = homeFit.status; st.className = 'home-fit-status' + (homeFit.fits ? '' : ' warn');
+        document.getElementById('homeFitMeta').textContent = homeFit.meta;
+        renderMiniKeys(document.getElementById('homeFitKeys'), [homeFit.range.min, 60, homeFit.range.max]);
+      }
+    }
+    const pill = document.getElementById('learnScorePill');
+    if (pill) pill.textContent = (typeof currentScoreState !== 'undefined' && currentScoreState.title) || 'Scegli un brano';
+  } catch (_) {}
+}
+function transposeCurrentScore(semitones) {
+  if (!currentScoreState.notes?.length || !semitones) return;
+  const octaves = Math.round(semitones / 12);
+  const [lo, hi] = KEYBOARD_RANGES[keyboardKeys] || [36, 96];
+  currentScoreState.notes.forEach(n => {
+    const out = semitones < 0 ? n.midi > hi : n.midi < lo;
+    if (!out) return;
+    n.midi += semitones;
+    if (typeof n.octave === 'number') n.octave += octaves;
+  });
+  currentScoreState.transposeSemitones = (currentScoreState.transposeSemitones || 0) + semitones;
+  refreshTranscriptionUI();
+  if (typeof renderStudyChips === 'function') renderStudyChips(typeof studyIndex !== 'undefined' ? studyIndex : -1);
+  persistLibrary();
+}
+function ordinalIt(n) { return ['primo','secondo','terzo','quarto','quinto','sesto','settimo','ottavo'][n - 1] || `${n}°`; }
+function whereIsNote(midi) {
+  const info = noteFromMidi(midi);
+  const [lo] = KEYBOARD_RANGES[keyboardKeys] || [36, 96];
+  let occurrence = 0;
+  for (let m = lo; m <= midi; m++) if (m % 12 === midi % 12) occurrence++;
+  const baseName = info.name.replace(/[♯♭]/g, '');
+  const diff = midi - 60;
+  const rel = diff === 0 ? 'è il Do centrale' : (Math.abs(diff) === 12 ? `un'ottava ${diff < 0 ? 'sotto' : 'sopra'} il Do centrale` : `${Math.abs(diff)} semitoni ${diff < 0 ? 'sotto' : 'sopra'} il Do centrale`);
+  return `${info.fullName}: ${ordinalIt(occurrence)} ${baseName} da sinistra, ${rel}.`;
+}
+function renderAroundKeys() {
+  const el = document.getElementById('aroundKeys');
+  if (!el) return;
+  const primary = (selectedMidis && selectedMidis[0]) || selectedMidi || 60;
+  let startC = primary - ((primary % 12 + 12) % 12);
+  startC = Math.max(MIN_MIDI - ((MIN_MIDI % 12 + 12) % 12), Math.min(startC, MAX_MIDI - 12));
+  if (startC < MIN_MIDI) startC += 12;
+  const whiteSteps = [0, 2, 4, 5, 7, 9, 11, 12];
+  el.innerHTML = whiteSteps.map(step => {
+    const midi = startC + step;
+    const info = noteFromMidi(midi);
+    return `<button type="button" class="around-key ${selectedMidis.includes(midi) ? 'selected' : ''}" data-around-midi="${midi}" aria-label="${info.fullName}">${info.fullName}</button>`;
+  }).join('') + [1, 3, 6, 8, 10].map(step => {
+    const midi = startC + step;
+    const whiteBefore = whiteSteps.filter(w => w < step).length;
+    return `<button type="button" class="around-black ${selectedMidis.includes(midi) ? 'selected' : ''}" data-around-midi="${midi}" aria-label="${noteFromMidi(midi).fullName}" style="left:${whiteBefore * 12.5}%"></button>`;
+  }).join('');
+  el.querySelectorAll('[data-around-midi]').forEach(b => b.addEventListener('click', () => selectAndPlay(Number(b.dataset.aroundMidi), 'tastiera')));
+}
+const CHORDS = [
+  { name: 'Do maggiore', notes: [60, 64, 67], fingers: '1–3–5' },
+  { name: 'Sol maggiore', notes: [55, 59, 62], fingers: '1–3–5' },
+  { name: 'Fa maggiore', notes: [53, 57, 60], fingers: '1–3–5' },
+  { name: 'La minore', notes: [57, 60, 64], fingers: '1–3–5' },
+  { name: 'Re minore', notes: [62, 65, 69], fingers: '1–3–5' },
+  { name: 'Mi minore', notes: [64, 67, 71], fingers: '1–3–5' }
+];
+function renderChords(active = 0) {
+  const choices = document.getElementById('chordChoices');
+  const detail = document.getElementById('chordDetail');
+  if (!choices || !detail) return;
+  choices.innerHTML = CHORDS.map((c, i) => `<button type="button" data-chord="${i}" class="${i === active ? 'active' : ''}">${c.name}</button>`).join('');
+  const chord = CHORDS[active];
+  detail.innerHTML = `<strong>${chord.notes.map(m => noteFromMidi(m).fullName).join(' · ')}</strong><br>Diteggiatura destra ${chord.fingers}, intorno al Do centrale. Tocca per ascoltarlo.`;
+  renderMiniKeys(document.getElementById('chordKeys'), chord.notes);
+  choices.querySelectorAll('[data-chord]').forEach(b => b.addEventListener('click', () => {
+    const c = CHORDS[Number(b.dataset.chord)];
+    renderChords(Number(b.dataset.chord));
+    c.notes.forEach(m => triggerSound(m, 1.4));
+  }));
+}
+renderChords(0);
+document.getElementById('correctNoteBtn')?.addEventListener('click', () => {
+  const drawer = document.getElementById('noteEditorDrawer');
+  if (drawer.style.display !== 'none' && drawer.style.display) { drawer.style.display = 'none'; return; }
+  const note = currentScoreState.notes.find(n => n.id === currentScoreState.editingId) ||
+    currentScoreState.notes.find(n => n.uncertain || n.handUncertain || n.durationUncertain) ||
+    currentScoreState.notes[0];
+  if (note) { currentScoreState.editingId = note.id; openNoteEditor(note); drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+});
+document.getElementById('libraryLoadMoreBtn')?.addEventListener('click', () => document.getElementById('fileInput')?.click());
+document.getElementById('learnScorePill')?.addEventListener('click', () => switchView('scores'));
+document.getElementById('learnPagePill')?.addEventListener('click', () => switchView('scores'));
+document.getElementById('learnPrevMainBtn')?.addEventListener('click', () => { stopStudyPlayback(); activateStudyNote(studyIndex - 1); });
+document.getElementById('learnNextMainBtn')?.addEventListener('click', () => { stopStudyPlayback(); activateStudyNote(studyIndex + 1); });
+document.getElementById('learnPlayMainBtn')?.addEventListener('click', () => {
+  if (typeof getFilteredStudyEvents === 'function' && getFilteredStudyEvents().length) startStudyPlayback();
+  else (selectedMidis.length ? selectedMidis : [selectedMidi]).forEach(m => triggerSound(m));
+});
 
 // =========================================================================
 // Archivio multi-spartito in locale + OMR + MusicXML + Confronto + Studio
@@ -1635,6 +1991,7 @@ function renderLibraryBar() {
     return;
   }
   bar.style.display = 'grid';
+  if (typeof updateYamahaPanels === 'function') updateYamahaPanels();
   if (heading) {
     heading.textContent = `Altri brani · ${savedLibrary.length}`;
   }
@@ -1715,7 +2072,7 @@ function loadSavedRecordIntoWorkspace(record) {
   scoresEmptyState.style.display = 'none';
   scoreWorkspace.style.display = 'block';
   loadedFileNameEl.textContent = record.title;
-  loadedFileMetaEl.textContent = `Brano salvato · ${record.notes.length} note`;
+  loadedFileMetaEl.textContent = `Brano salvato · ${record.notes.length} note${currentScoreState.timeSignature ? ' · ' + currentScoreState.timeSignature : ''}`;
 
   scoreCanvas.width = 640;
   scoreCanvas.height = 120;
@@ -3182,8 +3539,9 @@ function renderPrintableNoteSheet(full = false) {
     ? (Math.min(...measures) === Math.max(...measures) ? `battuta ${Math.min(...measures)}` : `battute ${Math.min(...measures)}–${Math.max(...measures)}`)
     : '';
 
-  printableSheetMetaEl.textContent =
-    `${currentScoreState.title || 'Spartito'}${currentScoreState.timeSignature ? ` · ${currentScoreState.timeSignature}` : ''} · ${currentScoreState.notes.length} note${!full && measureLabel ? ` · ${measureLabel}` : ''}`;
+  printableSheetMetaEl.textContent = full
+    ? `${currentScoreState.title || 'Spartito'} · ${currentScoreState.notes.length} note`
+    : `Pagina ${sheetPage + 1} di ${pageCount}${measureLabel ? ` · ${measureLabel}` : ''}`;
 
   for (let r = firstRow; r < lastRow; r++) {
     const startIdx = r * perRow;
@@ -3459,7 +3817,7 @@ document.getElementById('pdfBoxDownloadBtn').addEventListener('click', downloadN
 sheetShowOctaveEl.addEventListener('change', renderPrintableNoteSheet);
 if (sheetShowLyricsEl) sheetShowLyricsEl.addEventListener('change', renderPrintableNoteSheet);
 sheetGrandStaffEl.addEventListener('change', renderPrintableNoteSheet);
-sheetEventsPerRowEl.addEventListener('input', () => { sheetPage = 0; renderPrintableNoteSheet(); });
+sheetEventsPerRowEl.addEventListener('input', () => { localStorage.setItem('piano_studio_notes_per_row', sheetEventsPerRowEl.value); sheetPage = 0; renderPrintableNoteSheet(); });
 sheetEventsPerRowEl.addEventListener('change', () => {
   sheetEventsPerRowEl.value = Math.min(20, Math.max(2, Math.round(Number(sheetEventsPerRowEl.value) || 6)));
   sheetPage = 0;
@@ -3493,6 +3851,7 @@ function refreshTranscriptionUI() {
   exportNoteSheetPdfBtn.disabled = notes.length === 0;
   if (musicXmlOutput) musicXmlOutput.value = buildMusicXmlFromState();
   renderPrintableNoteSheet();
+  updateYamahaPanels();
   const _hasImg = notes.some(n => typeof n.x === 'number');
   const _stage = document.querySelector('.canvas-stage'); if (_stage) _stage.style.display = _hasImg ? '' : 'none';
   const _omrBtn = document.getElementById('runOmrBtn'); if (_omrBtn) _omrBtn.closest('.toolbar-group').style.display = _hasImg ? '' : 'none';
@@ -3684,12 +4043,11 @@ function renderStudyChips(activeIdx = -1) {
   }
 
   let visibleEntries = events.map((ev, idx) => ({ ev, idx }));
-  if (isFocusMode && activeIdx >= 0) {
-    const start = Math.max(0, activeIdx - 3);
-    const end = Math.min(events.length, activeIdx + 5);
-    visibleEntries = visibleEntries.slice(start, end);
-  } else if (isFocusMode) {
-    visibleEntries = visibleEntries.slice(0, 8);
+  const windowSize = isFocusMode ? 8 : 18;
+  if (events.length > windowSize) {
+    const center = activeIdx >= 0 ? activeIdx : 0;
+    const start = Math.max(0, Math.min(events.length - windowSize, center - Math.floor(windowSize / 3)));
+    visibleEntries = visibleEntries.slice(start, start + windowSize);
   }
 
   container.innerHTML = visibleEntries.map(({ ev, idx }) => {
@@ -3730,6 +4088,9 @@ function activateStudyNote(idx) {
 
   document.getElementById('studyScoreProgress').textContent =
     `Passo ${safeIdx + 1} di ${events.length} · Battuta ${ev.measure} · ${kindDesc} · ${durLabel} (${handDesc})`;
+  const handLabel = document.getElementById('learnHandLabel'); if (handLabel) handLabel.textContent = handDesc;
+  const pagePill = document.getElementById('learnPagePill'); if (pagePill) pagePill.textContent = `Battuta ${ev.measure}`;
+  const scorePill = document.getElementById('learnScorePill'); if (scorePill) scorePill.textContent = currentScoreState.title || 'Spartito';
   renderStudyChips(safeIdx);
 
   const midis = ev.notes.map(n => n.midi);
@@ -3774,7 +4135,28 @@ measureFilterSelect.addEventListener('change', () => {
 tempoSlider.addEventListener('input', () => {
   tempoValueEl.textContent = `${tempoSlider.value} BPM`;
 });
-tempoSlider.addEventListener('change', persistLibrary);
+tempoSlider.addEventListener('change', () => { persistLibrary(); updateYamahaPanels(); });
+let loopRange = { a: null, b: null };
+function currentStudyMeasure() {
+  const events = getFilteredStudyEvents();
+  return events[Math.max(0, Math.min(events.length - 1, studyIndex))]?.measure || 1;
+}
+function updateLoopRangeLabel() {
+  const el = document.getElementById('loopRangeLabel');
+  if (el) el.textContent = (loopRange.a && loopRange.b) ? `Ripeti battute ${loopRange.a}–${loopRange.b}` : 'Ripeti A–B';
+}
+document.getElementById('loopSetABtn')?.addEventListener('click', () => { loopRange.a = currentStudyMeasure(); if (loopRange.b && loopRange.b < loopRange.a) loopRange.b = loopRange.a; loopStudyToggle.checked = true; updateLoopRangeLabel(); });
+document.getElementById('loopSetBBtn')?.addEventListener('click', () => { loopRange.b = currentStudyMeasure(); if (loopRange.a && loopRange.b < loopRange.a) loopRange.a = loopRange.b; loopStudyToggle.checked = true; updateLoopRangeLabel(); });
+function metronomeClick() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!fallbackCtx) fallbackCtx = new AudioCtx();
+    const ctx = fallbackCtx, now = ctx.currentTime;
+    const osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.frequency.value = 1568; gain.gain.setValueAtTime(.12, now); gain.gain.exponentialRampToValueAtTime(.001, now + .06);
+    osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + .07);
+  } catch (_) {}
+}
 
 function startStudyPlayback() {
   stopStudyPlayback();
@@ -3785,9 +4167,14 @@ function startStudyPlayback() {
   const scheduleStep = () => {
     const currentEvents = getFilteredStudyEvents();
     if (!currentEvents.length) return;
+    if (loopStudyToggle.checked && loopRange.a && loopRange.b && currentEvents[studyIndex] && currentEvents[studyIndex].measure > loopRange.b) {
+      const first = currentEvents.findIndex(e => e.measure >= loopRange.a);
+      studyIndex = first >= 0 ? first : 0;
+    }
     if (studyIndex >= currentEvents.length) {
       if (loopStudyToggle.checked) {
-        studyIndex = 0;
+        const first = (loopRange.a && loopRange.b) ? currentEvents.findIndex(e => e.measure >= loopRange.a) : 0;
+        studyIndex = first >= 0 ? first : 0;
       } else {
         stopStudyPlayback();
         studyIndex = 0;
@@ -3804,6 +4191,7 @@ function startStudyPlayback() {
     const bpm = Number(tempoSlider.value) || 80;
     const stepMs = Math.round((60000 / bpm) * beats);
 
+    if (document.getElementById('metronomeToggle')?.checked) metronomeClick();
     activateStudyNote(studyIndex);
     studyIndex += 1;
     studyPlaybackTimer = setTimeout(scheduleStep, stepMs);
