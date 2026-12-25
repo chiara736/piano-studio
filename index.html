@@ -177,11 +177,24 @@ input[type=file]{display:none}
 .pdf-rows-container{display:grid;gap:12px}
 .pdf-staff-row{break-inside:avoid;page-break-inside:avoid}
 .pdf-staff-row svg{width:100%;height:auto;display:block}
+.sheet-page-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+.sheet-page-btn{border:1px solid var(--line);background:#fffdf8;color:var(--ink);border-radius:999px;padding:8px 16px;font:inherit;font-size:13px;cursor:pointer}
+.sheet-page-btn:disabled{opacity:.35;cursor:default}
+.sheet-page-info{font-family:Georgia,serif;font-size:15px;text-align:center}
+.sheet-page-dots{display:flex;justify-content:center;gap:6px;margin-top:10px;flex-wrap:wrap}
+.sheet-page-dot{width:7px;height:7px;border-radius:50%;border:0;padding:0;background:#d9c8b6;cursor:pointer}
+.sheet-page-dot.active{background:var(--terra)}
+.sheet-per-row{display:inline-flex;gap:6px;align-items:center}
+.sheet-per-row .lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+.sheet-chip{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:#fffdf8;color:var(--ink);font:inherit;font-size:13px;cursor:pointer;padding:0}
+.sheet-chip.active{background:var(--terra);border-color:var(--terra);color:#fff;font-weight:700}
+html,body,button,a,input,select,textarea,label{touch-action:manipulation}
+#printableSheetRows{touch-action:pan-y}
 
 @media print{
   @page{size:A4 portrait;margin:10mm}
   body{background:#fff!important;color:#111!important}
-  .topbar,.sidebar,.workspace-head,.library-bar,.omr-grid,.omr-metrics,.notice,.pdf-sheet-head .toolbar-group,#scoresEmptyState,.view:not(#scores){display:none!important}
+  .topbar,.sidebar,.workspace-head,.library-bar,.omr-grid,.omr-metrics,.notice,.pdf-sheet-head .toolbar-group,.sheet-page-nav,.sheet-page-dots,#scoresEmptyState,.view:not(#scores){display:none!important}
   .layout{display:block!important;max-width:100%!important}
   main{padding:0!important;max-width:100%!important}
   .card,.pdf-sheet-box{border:0!important;box-shadow:none!important;padding:0!important;background:#fff!important}
@@ -581,8 +594,13 @@ input[type=file]{display:none}
                 </label>
                 <input type="checkbox" id="sheetShowLyrics" checked hidden>
                 <input type="checkbox" id="sheetGrandStaff" checked hidden>
-                <label class="selected-meta" style="display:inline-flex;align-items:center;gap:5px">
-                  
+                <span class="sheet-per-row" role="group" aria-label="Note per riga"><span class="lbl">Note per riga</span>
+                  <button class="sheet-chip" type="button" data-per-row="4">4</button>
+                  <button class="sheet-chip active" type="button" data-per-row="6">6</button>
+                  <button class="sheet-chip" type="button" data-per-row="8">8</button>
+                  <button class="sheet-chip" type="button" data-per-row="10">10</button>
+                </span>
+                <label class="selected-meta" hidden>
                   <select id="sheetEventsPerRow" class="styled-select" aria-label="Note per riga">
                     <option value="4">4 / riga</option>
                     <option value="6" selected>6 / riga</option>
@@ -595,6 +613,12 @@ input[type=file]{display:none}
               </div>
             </div>
             <div id="printableSheetRows" class="pdf-rows-container"></div>
+            <div class="sheet-page-nav" id="sheetPageNav" hidden>
+              <button class="sheet-page-btn" id="sheetPagePrev" type="button">‹ Prima</button>
+              <div class="sheet-page-info" id="sheetPageInfo">Pagina 1 di 1</div>
+              <button class="sheet-page-btn" id="sheetPageNext" type="button">Dopo ›</button>
+            </div>
+            <div class="sheet-page-dots" id="sheetPageDots" hidden></div>
           </div>
         </div>
 
@@ -3146,26 +3170,44 @@ function buildPrintableRowSvg(rowEvents, opts) {
   const wrap = document.createElement('div'); wrap.className = 'pdf-staff-row'; wrap.appendChild(svg); return wrap;
 }
 
-function renderPrintableNoteSheet() {
+const SHEET_ROWS_PER_PAGE = 4;
+let sheetPage = 0;
+let sheetPageKey = '';
+function renderPrintableNoteSheet(full = false) {
   const events = groupScoreNotesIntoEvents(currentScoreState.notes);
   printableSheetRowsEl.innerHTML = '';
+  const nav = document.getElementById('sheetPageNav');
+  const dots = document.getElementById('sheetPageDots');
 
   if (!events.length) {
     printableSheetMetaEl.textContent = 'Nessuna nota disponibile per generare il PDF.';
+    if (nav) nav.hidden = true;
+    if (dots) dots.hidden = true;
     return;
   }
 
-  const perRow = Math.max(4, Number(sheetEventsPerRowEl.value) || 10);
+  const perRow = Math.max(4, Number(sheetEventsPerRowEl.value) || 6);
   const showOctave = sheetShowOctaveEl.checked;
   const showLyrics = sheetShowLyricsEl ? sheetShowLyricsEl.checked : true;
   const grandStaff = sheetGrandStaffEl.checked;
   const rowCount = Math.ceil(events.length / perRow);
-  const lyricCount = events.filter(e => e.lyric).length;
+  const pageCount = Math.max(1, Math.ceil(rowCount / SHEET_ROWS_PER_PAGE));
+  const key = `${currentScoreState.title || ''}|${currentScoreState.notes.length}|${perRow}`;
+  if (key !== sheetPageKey) { sheetPageKey = key; sheetPage = 0; }
+  sheetPage = Math.min(Math.max(0, sheetPage), pageCount - 1);
+
+  const firstRow = full ? 0 : sheetPage * SHEET_ROWS_PER_PAGE;
+  const lastRow = full ? rowCount : Math.min(rowCount, firstRow + SHEET_ROWS_PER_PAGE);
+  const pageEvents = events.slice(firstRow * perRow, lastRow * perRow);
+  const measures = pageEvents.map(e => e.measure).filter(Boolean);
+  const measureLabel = measures.length
+    ? (Math.min(...measures) === Math.max(...measures) ? `battuta ${Math.min(...measures)}` : `battute ${Math.min(...measures)}–${Math.max(...measures)}`)
+    : '';
 
   printableSheetMetaEl.textContent =
-    `${currentScoreState.title || 'Spartito'}${currentScoreState.timeSignature ? ` · ${currentScoreState.timeSignature}` : ''} · ${currentScoreState.notes.length} note`;
+    `${currentScoreState.title || 'Spartito'}${currentScoreState.timeSignature ? ` · ${currentScoreState.timeSignature}` : ''} · ${currentScoreState.notes.length} note${!full && measureLabel ? ` · ${measureLabel}` : ''}`;
 
-  for (let r = 0; r < rowCount; r++) {
+  for (let r = firstRow; r < lastRow; r++) {
     const startIdx = r * perRow;
     const slice = events.slice(startIdx, startIdx + perRow);
     printableSheetRowsEl.appendChild(buildPrintableRowSvg(slice, {
@@ -3176,6 +3218,31 @@ function renderPrintableNoteSheet() {
       startIdx
     }));
   }
+
+  if (nav && dots) {
+    const showNav = !full && pageCount > 1;
+    nav.hidden = !showNav;
+    dots.hidden = !showNav;
+    document.getElementById('sheetPageInfo').textContent = `Pagina ${sheetPage + 1} di ${pageCount}`;
+    document.getElementById('sheetPagePrev').disabled = sheetPage === 0;
+    document.getElementById('sheetPageNext').disabled = sheetPage >= pageCount - 1;
+    dots.innerHTML = '';
+    if (showNav) {
+      const maxDots = 15;
+      let from = Math.max(0, Math.min(sheetPage - Math.floor(maxDots / 2), pageCount - maxDots));
+      const to = Math.min(pageCount, from + maxDots);
+      for (let i = from; i < to; i++) {
+        const d = document.createElement('button');
+        d.type = 'button';
+        d.className = 'sheet-page-dot' + (i === sheetPage ? ' active' : '');
+        d.setAttribute('aria-label', `Vai a pagina ${i + 1}`);
+        d.addEventListener('click', () => { sheetPage = i; renderPrintableNoteSheet(); });
+        dots.appendChild(d);
+      }
+    }
+  }
+  document.querySelectorAll('.sheet-chip[data-per-row]').forEach(c =>
+    c.classList.toggle('active', Number(c.dataset.perRow) === perRow));
 }
 
 async function renderSvgRowToCanvasImage(svgEl, scale = 1.6) {
@@ -3217,11 +3284,12 @@ function annotatedOriginalDataUrl() {
   return scoreCanvas.toDataURL('image/jpeg', 0.92);
 }
 function openStandalonePrintView() {
-  renderPrintableNoteSheet();
+  renderPrintableNoteSheet(true);
   const originalImg = annotatedOriginalDataUrl();
   const rowsHtml = originalImg
     ? `<img src="${originalImg}" alt="Spartito originale con nomi sopra le note" style="width:100%;height:auto;display:block">`
     : printableSheetRowsEl.innerHTML;
+  renderPrintableNoteSheet();
   const titleText = escapeXml(currentScoreState.title || 'Spartito — Nomi Note');
   const metaText = escapeXml(printableSheetMetaEl.textContent || '');
   const printWin = window.open('', '_blank');
@@ -3305,15 +3373,17 @@ async function downloadNoteSheetPdf() {
     omrStatusText.textContent = 'PDF scaricato: nomi grandi sopra le note.';
     return;
   }
-  renderPrintableNoteSheet();
+  renderPrintableNoteSheet(true);
   const svgs = [...printableSheetRowsEl.querySelectorAll('svg')];
   if (!svgs.length) {
     omrStatusText.textContent = 'Nessuna riga disponibile per generare il PDF.';
+    renderPrintableNoteSheet();
     return;
   }
 
   if (!window.jspdf || !window.jspdf.jsPDF) {
     omrStatusText.textContent = 'Libreria PDF non disponibile: apertura anteprima senza stampa automatica.';
+    renderPrintableNoteSheet();
     openStandalonePrintView();
     return;
   }
@@ -3386,18 +3456,24 @@ async function downloadNoteSheetPdf() {
       window.open(blobUrl, '_blank');
     }
     omrStatusText.textContent = `PDF scaricato/generato senza stampa automatica: ${outName}`;
+    renderPrintableNoteSheet();
   } catch (err) {
     console.error(err);
     omrStatusText.textContent = 'Errore nella generazione diretta del PDF: aperta scheda separata senza stampa automatica.';
+    renderPrintableNoteSheet();
     openStandalonePrintView();
   }
 }
 
 function triggerPrintSheet() {
-  renderPrintableNoteSheet();
+  renderPrintableNoteSheet(true);
+  const restore = () => { renderPrintableNoteSheet(); window.removeEventListener('afterprint', restore); };
+  window.addEventListener('afterprint', restore);
   try {
     window.print();
+    setTimeout(restore, 1000);
   } catch (_) {
+    restore();
     openStandalonePrintView();
   }
 }
@@ -3408,7 +3484,28 @@ document.getElementById('pdfBoxPrintBtn').addEventListener('click', triggerPrint
 sheetShowOctaveEl.addEventListener('change', renderPrintableNoteSheet);
 if (sheetShowLyricsEl) sheetShowLyricsEl.addEventListener('change', renderPrintableNoteSheet);
 sheetGrandStaffEl.addEventListener('change', renderPrintableNoteSheet);
-sheetEventsPerRowEl.addEventListener('change', renderPrintableNoteSheet);
+sheetEventsPerRowEl.addEventListener('change', () => { sheetPage = 0; renderPrintableNoteSheet(); });
+document.querySelectorAll('.sheet-chip[data-per-row]').forEach(c => c.addEventListener('click', () => {
+  sheetEventsPerRowEl.value = c.dataset.perRow;
+  sheetPage = 0;
+  renderPrintableNoteSheet();
+}));
+document.getElementById('sheetPagePrev').addEventListener('click', () => { if (sheetPage > 0) { sheetPage--; renderPrintableNoteSheet(); } });
+document.getElementById('sheetPageNext').addEventListener('click', () => { sheetPage++; renderPrintableNoteSheet(); });
+let sheetTouchX = null, sheetTouchY = null;
+printableSheetRowsEl.addEventListener('touchstart', e => {
+  const t = e.changedTouches[0]; sheetTouchX = t.clientX; sheetTouchY = t.clientY;
+}, { passive: true });
+printableSheetRowsEl.addEventListener('touchend', e => {
+  if (sheetTouchX === null) return;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - sheetTouchX, dy = t.clientY - sheetTouchY;
+  sheetTouchX = sheetTouchY = null;
+  if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+  sheetPage += dx < 0 ? 1 : -1;
+  if (sheetPage < 0) sheetPage = 0;
+  renderPrintableNoteSheet();
+}, { passive: true });
 
 function refreshTranscriptionUI() {
   const notes = currentScoreState.notes;
