@@ -308,6 +308,61 @@ input[type=file]{display:none}
 .pdf-staff-row svg{width:100%;height:auto}
 .vault-modal{border-top:10px solid #4a2417;border-radius:18px}
 
+
+/* Proporzioni iPhone — testi mai tagliati, titoli proporzionati */
+@media(max-width:520px){
+  main{padding:14px 14px calc(24px + env(safe-area-inset-bottom,0px))}
+  .topbar{min-height:56px;padding:8px 14px}
+  .brand{font-size:12px;letter-spacing:.18em}
+  .header-auth-btn{font-size:13px;padding:7px 2px;min-height:38px}
+  .sidebar{padding:0 14px}
+  .nav{gap:16px}
+  .nav button{font-size:13.5px;padding:10px 1px}
+  .e1-hero{border-radius:16px 16px 0 0;padding:22px 20px 58px}
+  .e1-hero::after{width:52%;top:52%}
+  .e1-kicker{font-size:9.5px;letter-spacing:.24em;margin-bottom:10px}
+  .e1-hero h1{font-size:36px;letter-spacing:-.8px}
+  .e1-sub{font-size:16px;margin-top:6px}
+  .e1-actions{gap:8px;margin-top:18px}
+  .e1-pill{padding:10px 18px;font-size:14px;min-height:44px}
+  #home .home-upload{margin:-38px 10px 0;padding:18px 18px 16px;border-radius:14px}
+  #home .home-upload-main{flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+  .home-upload-plus{font-size:19px}
+  #home .home-upload-title{font-size:22px;white-space:normal}
+  #home .home-upload-formats{margin-left:29px;flex-basis:100%;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+  #home .home-drop-hint{margin:8px 0 0 29px;font-size:12.5px;line-height:1.45}
+  #home .file-info{margin-left:10px}
+  .home-staff{margin:26px 0 4px}
+  .home-section-label{margin:26px 0 2px}
+  .home-row{gap:10px;padding:15px 1px;align-items:center}
+  .home-row-num{min-width:20px;font-size:11px}
+  .home-row-title{font-size:19px;white-space:normal;line-height:1.2;flex:1 1 auto;min-width:0}
+  .home-row-meta{font-size:11.5px;line-height:1.35;max-width:34%;flex:0 1 auto}
+  .home-row-arrow{font-size:16px}
+  .home-keys{margin:28px 0 12px;height:38px}
+  .home-foot{font-size:9px;letter-spacing:.16em}
+  h1{font-size:32px}
+  .workspace-head h1{font-size:30px}
+  #loadedFileName{font-size:25px}
+  .library-row{padding:13px 1px;gap:8px}
+  .library-row-title{font-size:18px}
+  #libraryHeading{font-size:18px}
+  .library-search{max-width:42%}
+  #scores .paper-preview{margin:-38px 10px 0;min-height:170px;padding:22px 16px}
+  #scoreWorkspace{margin:-38px 0 0}
+  #scoreWorkspace>.card{padding:16px 14px;border-radius:14px}
+  .card{padding:16px 14px}
+  .card h2{font-size:20px}
+  .pdf-sheet-box{padding:14px 10px}
+  .vault-modal{padding:20px 16px;max-height:92dvh;overflow-y:auto}
+}
+@media(max-width:360px){
+  .e1-hero h1{font-size:32px}
+  #home .home-upload-title{font-size:20px}
+  .home-row-title{font-size:17.5px}
+  .home-row-meta{max-width:30%}
+  .nav{gap:12px}
+}
 </style>
 </head>
 <body>
