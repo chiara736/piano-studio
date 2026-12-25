@@ -1378,6 +1378,8 @@ function persistLibrary() {
         id: currentScoreState.id,
         title: currentScoreState.title,
         sourceType: currentScoreState.sourceType || 'musicxml',
+        timeSignature: currentScoreState.timeSignature || null,
+        measureCount: currentScoreState.measureCount || null,
         updatedAt: Date.now(),
         notes: currentScoreState.notes
       };
@@ -1611,6 +1613,8 @@ function loadSavedRecordIntoWorkspace(record) {
     id: record.id,
     title: record.title,
     sourceType: record.sourceType || 'musicxml',
+    timeSignature: record.timeSignature || (record.notes && record.notes[0] && record.notes[0].timeSignature) || null,
+    measureCount: record.measureCount || null,
     pdfDoc: null,
     pageNum: 1,
     numPages: 1,
@@ -1751,6 +1755,8 @@ function parseMidiArrayBuffer(arrayBuffer) {
   let pos = 8 + headerLen;
   const rawNotes = [];
   const rawLyrics = [];
+  const timeSignatureEvents = [];
+  const trackNames = new Map();
   let detectedBpm = null;
 
   for (let t = 0; t < numTracks && pos + 8 <= bytes.length; t++) {
@@ -1784,7 +1790,14 @@ function parseMidiArrayBuffer(arrayBuffer) {
         pos = lenInfo.nextOffset;
         const metaDataEnd = Math.min(trackEnd, pos + lenInfo.value);
 
-        if (metaType === 0x51 && lenInfo.value >= 3) {
+        if (metaType === 0x58 && lenInfo.value >= 2) {
+          // Indicazione di tempo MIDI: nn dd -> nn / 2^dd (es. 6,3 = 6/8)
+          const numerator = bytes[pos];
+          const denominator = Math.pow(2, bytes[pos + 1]);
+          if (numerator > 0 && denominator > 0) timeSignatureEvents.push({ tick: absTick, numerator, denominator });
+        } else if (metaType === 0x03 && lenInfo.value > 0) {
+          trackNames.set(t, new TextDecoder('utf-8', { fatal: false }).decode(bytes.slice(pos, metaDataEnd)).trim());
+        } else if (metaType === 0x51 && lenInfo.value >= 3) {
           const usPerQuarter = (bytes[pos] << 16) + (bytes[pos + 1] << 8) + bytes[pos + 2];
           if (usPerQuarter > 0 && detectedBpm === null) {
             detectedBpm = Math.max(40, Math.min(160, Math.round(60000000 / usPerQuarter)));
@@ -1865,8 +1878,8 @@ function parseMidiArrayBuffer(arrayBuffer) {
     const snappedTick = Math.round(n.startTick / snapWindow) * snapWindow;
     const beats = n.durTicks / tpqn;
     let duration = 'quarter';
-    if (beats >= 3.2) duration = 'whole';
-    else if (beats >= 1.6) duration = 'half';
+    if (beats >= 3.6) duration = 'whole';
+    else if (beats >= 1.75) duration = 'half';
     else if (beats <= 0.65) duration = 'eighth';
     return { ...n, snappedTick, duration };
   });
@@ -1876,14 +1889,47 @@ function parseMidiArrayBuffer(arrayBuffer) {
   quantizedEvents.forEach(ev => { const k = ev.track + ':' + ev.channel; if (!midiGroups.has(k)) midiGroups.set(k, []); midiGroups.get(k).push(ev); });
   const substantialGroups = [...midiGroups.entries()].filter(([,g]) => g.length >= (midiGroups.size <= 4 ? 1 : 3));
   const groupHand = new Map();
+  // Nome traccia esplicito (Right/Left, Destra/Sinistra, Treble/Bass) vince sulla mediana
+  substantialGroups.forEach(([k]) => {
+    const name = (trackNames.get(Number(k.split(':')[0])) || '').toLowerCase();
+    if (/(right|destra|treble|violin)/.test(name)) groupHand.set(k, 'DX');
+    else if (/(left|sinistra|bass|basso)/.test(name)) groupHand.set(k, 'SX');
+  });
   if (substantialGroups.length >= 2) {
-    substantialGroups.map(([k,g]) => ({ k, med: medianOf(g.map(e=>e.midi)) })).sort((a,b)=>a.med-b.med)
-      .forEach((r,i,arr) => groupHand.set(r.k, i === 0 ? 'SX' : (i === arr.length-1 ? 'DX' : (r.med < 60 ? 'SX' : 'DX'))));
+    const ranked = substantialGroups.map(([k,g]) => ({ k, med: medianOf(g.map(e=>e.midi)) })).sort((a,b)=>a.med-b.med);
+    ranked.forEach((r,i,arr) => { if (!groupHand.has(r.k)) groupHand.set(r.k, i === 0 ? 'SX' : (i === arr.length-1 ? 'DX' : (r.med < 60 ? 'SX' : 'DX'))); });
+    // Con due tracce, se una è nominata l'altra è la mano opposta
+    if (ranked.length === 2 && groupHand.size === 1) {
+      const [knownKey, knownHand] = [...groupHand.entries()][0];
+      const other = ranked.find(r => r.k !== knownKey);
+      if (other) groupHand.set(other.k, knownHand === 'DX' ? 'SX' : 'DX');
+    }
   }
   const clusterMedian = new Map();
   quantizedEvents.forEach(ev => { if (!clusterMedian.has(ev.snappedTick)) clusterMedian.set(ev.snappedTick, []); clusterMedian.get(ev.snappedTick).push(ev.midi); });
   clusterMedian.forEach((v,k) => clusterMedian.set(k, medianOf(v)));
-  const ticksPerMeasure = tpqn * 4;
+  // Battute dall'indicazione di tempo del file (6/8 = 3 quarti), con eventuali cambi; default 4/4
+  const timeSegments = (timeSignatureEvents.length ? [...timeSignatureEvents].sort((a,b)=>a.tick-b.tick) : [{ tick: 0, numerator: 4, denominator: 4 }])
+    .filter((seg, i, arr) => i === 0 || seg.tick !== arr[i-1].tick || seg.numerator !== arr[i-1].numerator || seg.denominator !== arr[i-1].denominator);
+  if (timeSegments[0].tick > 0) timeSegments.unshift({ tick: 0, numerator: 4, denominator: 4 });
+  const segTicksPerMeasure = seg => tpqn * seg.numerator * 4 / seg.denominator;
+  let segMeasureBase = 1;
+  timeSegments.forEach((seg, i) => {
+    seg.measureBase = segMeasureBase;
+    const next = timeSegments[i + 1];
+    if (next) segMeasureBase += Math.max(1, Math.round((next.tick - seg.tick) / segTicksPerMeasure(seg)));
+  });
+  const measureAtTick = tick => {
+    let seg = timeSegments[0];
+    for (const cand of timeSegments) { if (cand.tick <= tick) seg = cand; else break; }
+    const tpm = segTicksPerMeasure(seg);
+    const offset = Math.max(0, tick - seg.tick);
+    return {
+      measure: seg.measureBase + Math.floor(offset / tpm),
+      beatTick: offset % tpm,
+      timeSignature: `${seg.numerator}/${seg.denominator}`
+    };
+  };
   const tickToGroup = new Map();
   let groupCounter = 1;
   const parsedNotes = [];
@@ -1893,7 +1939,7 @@ function parseMidiArrayBuffer(arrayBuffer) {
     const baseDiatonic = ['Do','Do','Re','Re','Mi','Fa','Fa','Sol','Sol','La','La','Si'][semi];
     const isSharpSemi = [1, 3, 6, 8, 10].includes(semi);
     const octave = Math.floor(ev.midi / 12) - 1;
-    const measure = Math.floor(ev.snappedTick / ticksPerMeasure) + 1;
+    const { measure, beatTick, timeSignature } = measureAtTick(ev.startTick);
     const gHand = groupHand.get(ev.track + ':' + ev.channel);
     const hand = gHand || (clusterMedian.get(ev.snappedTick) < 60 ? 'SX' : 'DX');
     const handUncertain = !gHand;
@@ -1908,6 +1954,10 @@ function parseMidiArrayBuffer(arrayBuffer) {
       hand,
       handUncertain,
       midiTrack: ev.track,
+      startTick: ev.startTick,
+      durationTicks: ev.durTicks,
+      measureBeatTick: beatTick,
+      timeSignature,
       noteName: baseDiatonic,
       alter: isSharpSemi ? 1 : 0,
       octave,
@@ -1958,11 +2008,12 @@ function parseMidiArrayBuffer(arrayBuffer) {
     });
   }
 
-  return { notes: parsedNotes, lyrics: lyricCandidates, bpm: detectedBpm, format };
+  const measureCount = parsedNotes.reduce((m, n) => Math.max(m, n.measure || 1), 0);
+  return { notes: parsedNotes, lyrics: lyricCandidates, bpm: detectedBpm, format, timeSignature: timeSegments[0] ? `${timeSegments[0].numerator}/${timeSegments[0].denominator}` : '4/4', measureCount, tpqn };
 }
 
 function loadFromMidiArrayBuffer(arrayBuffer, fileName) {
-  const { notes, lyrics, bpm, format } = parseMidiArrayBuffer(arrayBuffer);
+  const { notes, lyrics, bpm, format, timeSignature, measureCount } = parseMidiArrayBuffer(arrayBuffer);
 
   if (bpm) {
     tempoSlider.value = String(bpm);
@@ -1971,6 +2022,8 @@ function loadFromMidiArrayBuffer(arrayBuffer, fileName) {
 
   currentScoreState.staves = [];
   currentScoreState.notes = notes;
+  currentScoreState.timeSignature = timeSignature;
+  currentScoreState.measureCount = measureCount;
   scoreCanvas.width = 640;
   scoreCanvas.height = 140;
   scoreCtx.fillStyle = '#fffefa';
@@ -1980,12 +2033,12 @@ function loadFromMidiArrayBuffer(arrayBuffer, fileName) {
   scoreCtx.fillText(`File MIDI caricato: ${fileName} (Formato ${format})`, 24, 58);
   scoreCtx.font = '12px sans-serif';
   scoreCtx.fillText(
-    `Note estratte: ${notes.length}${lyrics?.length ? ` · Testi MIDI: ${lyrics.length}` : ''}${bpm ? ` · Tempo rilevato: ${bpm} BPM` : ''} · Pronto in "Impara a suonarlo"`,
+    `Note estratte: ${notes.length} · ${timeSignature} · ${measureCount} battute · DX ${notes.filter(n=>n.hand==='DX').length} / SX ${notes.filter(n=>n.hand==='SX').length}${bpm ? ` · ${bpm} BPM` : ''}`,
     24,
     86
   );
-  loadedFileMetaEl.textContent = `File MIDI · ${notes.length} note${bpm ? ` · ${bpm} BPM` : ''}`;
-  omrStatusText.textContent = `File MIDI caricato con successo: ${notes.length} note pronte per lo studio e l'esportazione MusicXML.`;
+  loadedFileMetaEl.textContent = `File MIDI · ${notes.length} note · ${timeSignature} · ${measureCount} battute${bpm ? ` · ${bpm} BPM` : ''}`;
+  omrStatusText.textContent = `File MIDI caricato: ${notes.length} note in ${timeSignature} (${measureCount} battute), mano dalla traccia, nomi sopra le note in stampa.`;
   refreshTranscriptionUI();
 }
 
@@ -2590,6 +2643,8 @@ function buildMusicXmlFromState() {
     if (idx === 0) {
       xml += `      <attributes>\n`;
       xml += `        <divisions>2</divisions>\n`;
+      const tsParts = String(currentScoreState.timeSignature || (notes[0] && notes[0].timeSignature) || '4/4').split('/');
+      xml += `        <time><beats>${escapeXml(tsParts[0] || '4')}</beats><beat-type>${escapeXml(tsParts[1] || '4')}</beat-type></time>\n`;
       xml += `        <staves>2</staves>\n`;
       xml += `        <clef number="1"><sign>G</sign><line>2</line></clef>\n`;
       xml += `        <clef number="2"><sign>F</sign><line>4</line></clef>\n`;
@@ -3137,7 +3192,7 @@ function renderPrintableNoteSheet() {
   const lyricCount = events.filter(e => e.lyric).length;
 
   printableSheetMetaEl.textContent =
-    `${currentScoreState.title || 'Spartito'} · ${events.length} eventi (${currentScoreState.notes.length} note)${lyricCount ? ` · ${lyricCount} testi MIDI` : ''} · ${rowCount} righe`;
+    `${currentScoreState.title || 'Spartito'}${currentScoreState.timeSignature ? ` · ${currentScoreState.timeSignature}` : ''} · ${events.length} eventi (${currentScoreState.notes.length} note)${lyricCount ? ` · ${lyricCount} testi MIDI` : ''} · ${rowCount} righe`;
 
   for (let r = 0; r < rowCount; r++) {
     const startIdx = r * perRow;
