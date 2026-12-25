@@ -258,6 +258,56 @@ input[type=file]{display:none}
 .home-foot{display:flex;justify-content:space-between;gap:16px;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);padding-bottom:10px}
 @media(max-width:850px){.sidebar{padding:0 14px}.nav{gap:18px}.nav button{padding:12px 2px}.home-row{gap:14px}.home-row-meta{font-size:12px}}
 @media(max-width:430px){.home-row-title{white-space:normal}.home-upload-formats{margin-left:38px}}
+
+/* E1 Copertina — Panoramica e Spartiti */
+.e1-hero{position:relative;overflow:hidden;background:#4a2417;color:#f7ead9;border-radius:22px 22px 0 0;padding:34px clamp(20px,5vw,44px) 74px;margin-bottom:0}
+.e1-hero::after{content:"";position:absolute;right:-30px;top:44%;width:56%;height:64px;transform:rotate(-4deg);background:repeating-linear-gradient(180deg,rgba(232,170,128,.55) 0 1px,transparent 1px 13px);pointer-events:none}
+.e1-kicker{font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:#e0a37e;font-weight:700;margin-bottom:16px}
+.e1-hero h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(46px,10vw,72px);line-height:.98;letter-spacing:-1.5px;margin:0;color:#fdf6ea;font-weight:400}
+.e1-sub{font-family:Georgia,serif;font-style:italic;font-size:clamp(17px,4.4vw,22px);color:#eecdb4;margin:8px 0 0}
+.e1-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:26px;position:relative;z-index:2}
+.e1-pill{border:1px solid rgba(247,234,217,.75);background:transparent;color:#fdf6ea;border-radius:999px;padding:12px 26px;font-size:15px;font-weight:650;min-height:48px}
+.e1-pill-main{background:#a85a40;border-color:#a85a40}
+.e1-pill:disabled{opacity:.45;cursor:not-allowed}
+.e1-link{border:0;background:transparent;color:#eecdb4;font-size:14px;text-decoration:underline;text-underline-offset:4px;padding:10px 4px;min-height:44px}
+#home .home-upload{position:relative;z-index:2;margin:-46px clamp(12px,3vw,28px) 0;width:auto;background:#fffaf1;color:var(--ink);border:1px solid #e6d5c0;border-radius:16px;box-shadow:0 18px 38px rgba(74,36,23,.16);padding:26px}
+#home .home-upload:hover,#home .home-upload:active{background:#fff3e4}
+#home .home-upload-title{color:#3d2a20}
+#home .home-upload-plus{color:var(--terra-dark)}
+#home .home-upload-formats{color:var(--terra-dark);font-weight:650}
+#home .home-drop-hint{color:var(--muted);opacity:1}
+#home .file-info{margin-left:clamp(12px,3vw,28px)}
+#scores .vault-bar{background:transparent;border:0;border-bottom:1px solid #ddd0bf;border-radius:0;padding:14px 2px;margin-bottom:6px}
+#scores .library-bar{background:transparent;border:0;box-shadow:none;padding:18px 2px 6px;margin-bottom:10px}
+#libraryHeading{font-family:Georgia,serif;font-style:italic;font-size:21px;font-weight:400;color:var(--ink)}
+.library-search{border:0;border-bottom:1px solid #cdb69e;border-radius:0;background:transparent;text-align:right}
+.library-list{gap:0}
+.library-row{border:0;border-bottom:1px solid #ddd0bf;background:transparent;border-radius:0;padding:16px 2px}
+.library-row:hover{background:transparent}
+.library-row.active{background:transparent;border-bottom-color:var(--terra)}
+.library-row-title{font-family:Georgia,serif;font-size:clamp(19px,5vw,24px);font-weight:400}
+.library-row-count{background:transparent;color:var(--muted);font-size:12px}
+.library-more-btn{border:0;background:transparent}
+#scores .paper-preview{position:relative;z-index:2;margin:-46px clamp(12px,3vw,28px) 0;background:#fffaf1;border:1px solid #e6d5c0;border-radius:16px;box-shadow:0 18px 38px rgba(74,36,23,.14);min-height:210px}
+#scores .empty-title{font-size:28px}
+#scoreWorkspace{position:relative;z-index:2;margin:-46px clamp(6px,2vw,20px) 0}
+#scoreWorkspace>.card{background:#fffaf1;border:1px solid #e6d5c0;border-radius:16px;box-shadow:0 18px 38px rgba(74,36,23,.14)}
+#loadedFileName{font-family:Georgia,serif;font-weight:400;font-size:clamp(26px,6vw,36px)}
+.pdf-sheet-box{background:#fff;border-radius:12px}
+.pdf-rows-container{gap:26px}
+@media(max-width:850px){.e1-hero{border-radius:18px 18px 0 0;padding-top:26px}}
+@media print{.e1-hero,#scores .vault-bar,#scores .library-bar{display:none!important}#scoreWorkspace{margin:0}}
+
+#scores.active{display:flex;flex-direction:column}
+#scores .e1-hero{order:1}#scoreWorkspace,#scoresEmptyState{order:2}#scores .library-bar{order:3}#scores .vault-bar{order:4}
+.library-row-main{min-width:0;overflow:hidden}.library-row-title{flex:1 1 auto;min-width:0}
+#home .home-upload-main{flex-wrap:nowrap;align-items:center}
+#home .home-upload-title{font-size:clamp(23px,6.4vw,32px);white-space:nowrap}
+#home .home-upload-formats{white-space:nowrap;font-size:11.5px}
+.pdf-rows-container{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.pdf-staff-row svg{width:100%;height:auto}
+.vault-modal{border-top:10px solid #4a2417;border-radius:18px}
+
 </style>
 </head>
 <body>
@@ -279,9 +329,11 @@ input[type=file]{display:none}
   </aside>
   <main>
     <section class="view active" id="home">
-      <div class="home-kicker">N. 01 — Panoramica</div>
-      <h1>Lo spartito,<br><em>letto con calma.</em></h1>
-      <p class="home-lead">Carica un brano: il nome di ogni nota compare sopra la nota stessa.</p>
+      <div class="e1-hero">
+        <div class="e1-kicker">Piano Studio · N. 01</div>
+        <h1>Panoramica</h1>
+        <p class="e1-sub">la musica, nota dopo nota</p>
+      </div>
       <button class="home-upload" id="dropzone" type="button" aria-label="Apri uno spartito">
         <span class="home-upload-main"><span class="home-upload-plus">+</span><span class="home-upload-title">Apri uno spartito</span><span class="home-upload-formats">PDF · foto · MIDI ›</span></span>
         <span class="home-drop-hint" id="chooseFile">Tocca per scegliere un file, oppure trascinalo qui · anche MusicXML</span>
@@ -309,16 +361,15 @@ input[type=file]{display:none}
     </section>
 
     <section class="view" id="scores">
-      <div class="workspace-head">
-        <div>
-          <div class="eyebrow">Analisi e nomi sulle note</div>
-          <h1>I miei spartiti</h1>
-        </div>
-        <div class="toolbar-group">
-          <button class="btn secondary" id="addScore" type="button">＋ Carica file</button>
-          <button class="btn secondary" id="newBlankScoreBtn" type="button">✎ Nuovo spartito vuoto</button>
-          <button class="btn secondary" id="exportNoteSheetPdfBtn" type="button" disabled>↓ PDF originale + nomi</button>
-          <button class="btn" id="sendToLearnBtn" type="button" disabled>▤ Apri in Impara a suonarlo</button>
+      <div class="e1-hero e1-hero-scores">
+        <div class="e1-kicker">Archivio personale</div>
+        <h1>Spartiti</h1>
+        <p class="e1-sub">da leggere nota dopo nota</p>
+        <div class="e1-actions">
+          <button class="e1-pill e1-pill-main" id="sendToLearnBtn" type="button" disabled>Impara</button>
+          <button class="e1-pill" id="exportNoteSheetPdfBtn" type="button" disabled>Stampa / PDF</button>
+          <button class="e1-link" id="addScore" type="button">Carica uno spartito</button>
+          <button class="e1-link" id="newBlankScoreBtn" type="button">Nuovo vuoto</button>
         </div>
       </div>
 
@@ -338,9 +389,9 @@ input[type=file]{display:none}
 
       <div class="vault-modal-backdrop" id="vaultModal" role="dialog" aria-modal="true" aria-labelledby="vaultModalTitle">
         <div class="vault-modal">
-          <div class="eyebrow">Database personale collegato</div>
+          <div class="eyebrow">Il tuo archivio</div>
           <h3 id="vaultModalTitle">Accedi o registrati</h3>
-          <p style="font-size:12px;color:var(--muted);margin-bottom:14px">Accedi per sincronizzare spartiti e impostazioni tra telefono e PC. Prima volta: crea account con il codice invito.</p>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:14px">Prima volta: crea l'account con il codice invito.</p>
           <div class="vault-field">
             <label for="vaultEmailInput">Email</label>
             <input id="vaultEmailInput" type="email" autocomplete="username" placeholder="La tua email">
@@ -375,9 +426,8 @@ input[type=file]{display:none}
 
       <div class="paper-preview" id="scoresEmptyState">
         <div>
-          <div class="empty-symbol">♬</div>
-          <div class="empty-title">Nessuno spartito ancora caricato</div>
-          <div class="empty-copy">Carica un file PDF, un'immagine (JPG/PNG) o un MusicXML, oppure crea un nuovo spartito vuoto per inserire e ascoltare le note passo dopo passo.</div>
+          <div class="empty-title">Nessuno spartito</div>
+          <div class="empty-copy">Carica un PDF, una foto o un MIDI.</div>
         </div>
       </div>
 
@@ -398,21 +448,15 @@ input[type=file]{display:none}
             </div>
             <div class="toolbar-group">
               <label class="selected-meta" style="display:inline-flex;align-items:center;gap:6px">
-                <input type="checkbox" id="highContrastToggle" checked> Contrasto ottimizzato
+                <input type="checkbox" id="highContrastToggle" checked> Contrasto
               </label>
-              <button class="btn" id="runOmrBtn" type="button">↻ Riesegui analisi OMR</button>
+              <button class="btn" id="runOmrBtn" type="button">↻ Rianalizza</button>
             </div>
-          </div>
-
-          <div class="omr-metrics">
-            <div class="metric-pill"><strong id="metricStaves">0</strong><span>Pentagrammi rilevati</span></div>
-            <div class="metric-pill"><strong id="metricCertain">0</strong><span>Note confermate</span></div>
-            <div class="metric-pill"><strong id="metricUncertain">0</strong><span>Da verificare (incerte)</span></div>
           </div>
 
           <div class="omr-grid">
             <div>
-              <div class="eyebrow" style="margin-bottom:8px">Spartito originale · nome sopra ogni nota (tocca una nota per correggerla)</div>
+              <div class="eyebrow" style="margin-bottom:8px">Spartito · nome sopra ogni nota</div>
               <div class="canvas-stage">
                 <canvas id="scoreCanvas"></canvas>
               </div>
@@ -421,7 +465,6 @@ input[type=file]{display:none}
 
             <div>
               <div class="eyebrow" style="margin-bottom:8px">Correggi una nota</div>
-              <p class="selected-meta" style="margin:0 0 10px">Tocca una nota sullo spartito originale: il suo nome è scritto sopra la nota. Qui puoi correggerlo se il riconoscimento ha sbagliato.</p>
 
               <div class="editor-drawer" id="noteEditorDrawer" style="display:none">
                 <div class="selected-meta"><strong id="editorTitle">Modifica elemento selezionato</strong></div>
@@ -467,57 +510,39 @@ input[type=file]{display:none}
                 </div>
               </div>
 
-              <div style="margin-top:14px">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px">
-                  <span class="selected-meta"><strong>Struttura MusicXML generata</strong></span>
-                  <div class="toolbar-group">
-                    <button class="btn secondary small" id="addManualNoteBtn" type="button">＋ Aggiungi nota</button>
-                    <button class="btn secondary small" id="downloadXmlBtn" type="button">↓ Scarica MusicXML</button>
-                  </div>
-                </div>
-                <textarea id="musicXmlOutput" class="xml-box" readonly spellcheck="false"></textarea>
-              </div>
+              <div style="margin-top:14px"><button class="btn secondary small" id="addManualNoteBtn" type="button">＋ Aggiungi nota</button></div>
             </div>
           </div>
 
           <div class="pdf-sheet-box" id="printableSheetBox">
             <div class="pdf-sheet-head">
               <div>
-                <h3 style="font-family:Georgia,serif;font-weight:400;font-size:19px;margin:0">Stampa / PDF · spartito originale con nomi sopra le note</h3>
+                <h3 style="font-family:Georgia,serif;font-weight:400;font-size:22px;margin:0">Stampa / PDF</h3>
                 <div class="selected-meta" id="printableSheetMeta">Anteprima pronta per il PDF</div>
               </div>
               <div class="toolbar-group">
                 <label class="selected-meta" style="display:inline-flex;align-items:center;gap:5px">
-                  <input type="checkbox" id="sheetShowOctave" checked> Mostra ottava
+                  <input type="checkbox" id="sheetShowOctave" checked> Ottava
                 </label>
+                <input type="checkbox" id="sheetShowLyrics" checked hidden>
+                <input type="checkbox" id="sheetGrandStaff" checked hidden>
                 <label class="selected-meta" style="display:inline-flex;align-items:center;gap:5px">
-                  <input type="checkbox" id="sheetShowLyrics" checked> Mostra testo
-                </label>
-                <label class="selected-meta" style="display:inline-flex;align-items:center;gap:5px">
-                  <input type="checkbox" id="sheetGrandStaff" checked> Doppio rigo (DX/SX)
-                </label>
-                <label class="selected-meta" style="display:inline-flex;align-items:center;gap:5px">
-                  Eventi/riga:
-                  <select id="sheetEventsPerRow" class="styled-select">
-                    <option value="8">8</option>
-                    <option value="10" selected>10</option>
-                    <option value="12">12</option>
-                    <option value="14">14</option>
-                    <option value="16">16</option>
-                    <option value="20">20</option>
-                    <option value="24">24</option>
-                    <option value="30">30</option>
+                  
+                  <select id="sheetEventsPerRow" class="styled-select" aria-label="Note per riga">
+                    <option value="4">4 / riga</option>
+                    <option value="6" selected>6 / riga</option>
+                    <option value="8">8 / riga</option>
+                    <option value="10">10 / riga</option>
                   </select>
                 </label>
-                <button class="btn small" id="pdfBoxDownloadBtn" type="button">↓ PDF originale</button>
-                <button class="btn secondary small" id="pdfBoxPrintBtn" type="button">🖨 Stampa originale A4</button>
+                <button class="btn small" id="pdfBoxDownloadBtn" type="button">↓ PDF</button>
+                <button class="btn secondary small" id="pdfBoxPrintBtn" type="button">🖨 Stampa A4</button>
               </div>
             </div>
             <div id="printableSheetRows" class="pdf-rows-container"></div>
           </div>
         </div>
 
-        <div class="notice"><strong>Trasparenza sul riconoscimento OMR:</strong> l'analisi ottica nel browser individua le righe dei pentagrammi, le stanghette di battuta e le teste delle note. Quando una figura è ambigua (teste vuote, accordi densi, alterazioni locali o posizioni intermedie), l'applicazione la contrassegna con <em>?</em> come incerta: puoi verificarla direttamente sullo spartito e confermarla con un clic.</div>
       </div>
     </section>
 
@@ -1555,7 +1580,7 @@ function renderLibraryBar() {
   }
   bar.style.display = 'grid';
   if (heading) {
-    heading.textContent = `Archivio locale (${savedLibrary.length} ${savedLibrary.length === 1 ? 'brano' : 'brani'})`;
+    heading.textContent = `Altri brani · ${savedLibrary.length}`;
   }
 
   const q = (librarySearchInput?.value || '').trim().toLowerCase();
@@ -2086,8 +2111,8 @@ function loadFromMidiArrayBuffer(arrayBuffer, fileName) {
     24,
     86
   );
-  loadedFileMetaEl.textContent = `File MIDI · ${notes.length} note · ${timeSignature} · ${measureCount} battute${bpm ? ` · ${bpm} BPM` : ''}`;
-  omrStatusText.textContent = `File MIDI caricato: ${notes.length} note in ${timeSignature} (${measureCount} battute), mano dalla traccia, nomi sopra le note in stampa.${excludedPercussion ? ` Escluse ${excludedPercussion} note di batteria (canale 10).` : ''}`;
+  loadedFileMetaEl.textContent = `${notes.length} note · ${timeSignature} · ${measureCount} battute`;
+  omrStatusText.textContent = excludedPercussion ? `Escluse ${excludedPercussion} note di batteria.` : '';
   refreshTranscriptionUI();
 }
 
@@ -2598,7 +2623,7 @@ function drawOmrOverlayOnCanvas() {
   });
 
   const placedLabels = [];
-  const fontPx = Math.max(11, Math.min(19, Math.round(scoreCanvas.width / 58)));
+  const fontPx = Math.max(17, Math.min(32, Math.round(scoreCanvas.width / 40)));
   scoreCtx.font = `700 ${fontPx}px Inter, system-ui, sans-serif`;
   scoreCtx.textAlign = 'center';
   scoreCtx.textBaseline = 'middle';
@@ -2987,241 +3012,83 @@ function drawPrintableStaffLines(svg, x1, x2, centerY, lineSpacing, isBass) {
 
 function buildPrintableRowSvg(rowEvents, opts) {
   const { showOctave, showLyrics, grandStaff, rowIndex, startIdx } = opts;
-  const width = 980;
-  const leftMargin = 54;
-  const rightMargin = 16;
-  const notesStartX = leftMargin + 56;
-  const notesEndX = width - rightMargin;
+  const width = 980, leftMargin = 64, rightMargin = 28;
+  const notesStartX = leftMargin + 78, notesEndX = width - rightMargin;
   const count = Math.max(1, rowEvents.length);
   const colW = (notesEndX - notesStartX) / count;
-  const noteFontSize = count >= 24 ? 8.5 : (count >= 16 ? 9.5 : 11);
-  const headRx = count >= 24 ? 3.8 : (count >= 16 ? 4.4 : 5.2);
-  const headRy = count >= 24 ? 2.9 : (count >= 16 ? 3.3 : 3.9);
-
-  const lineSp = 9;
-  const stepPx = lineSp / 2;
-  const trebleRefStep = 6; // Si4 linea centrale
-  const bassRefStep = -5;  // Re3 linea centrale
-  const trebleBaseAbs = diatonicIndex('Mi', 4);
-  const bassBaseAbs = diatonicIndex('Sol', 2);
-
-  let maxDxNotes = 1;
-  let maxSxNotes = 1;
-  let hasAnyLyricInRow = false;
-  rowEvents.forEach(ev => {
-    const dxC = ev.notes.filter(n => n.hand !== 'SX').length;
-    const sxC = ev.notes.filter(n => n.hand === 'SX').length;
-    if (dxC > maxDxNotes) maxDxNotes = dxC;
-    if (sxC > maxSxNotes) maxSxNotes = sxC;
-    if (ev.lyric) hasAnyLyricInRow = true;
-  });
-
-  const includeLyricRow = Boolean(showLyrics && hasAnyLyricInRow);
-  const labelLineH = 13;
-
-  // 1) Intestazione riga
-  // 2) Rigo superiore: Chiave di violino (DX) + nomi note DX subito sotto
-  // 3) Rigo inferiore: Chiave di basso (SX) + nomi note SX subito sotto
-  // 4) Riga Testo (se presente nel file MIDI)
-  const trebleCenterY = 58;
-  const dxLabelsY = trebleCenterY + 34;
-  const dxBlockBottom = dxLabelsY + maxDxNotes * labelLineH;
-
-  const bassCenterY = grandStaff ? (dxBlockBottom + 36) : null;
-  const sxLabelsY = grandStaff ? (bassCenterY + 34) : null;
-  const sxBlockBottom = grandStaff ? (sxLabelsY + maxSxNotes * labelLineH) : dxBlockBottom;
-
-  const lyricY = includeLyricRow ? (sxBlockBottom + 18) : null;
-  const totalHeight = includeLyricRow ? (lyricY + 12) : (sxBlockBottom + 10);
-
-  const svg = createSvgElement('svg', {
-    viewBox: `0 0 ${width} ${totalHeight}`,
-    width,
-    height: totalHeight,
-    xmlns: 'http://www.w3.org/2000/svg'
-  });
-
-  svg.appendChild(createSvgElement('rect', {
-    x: 0, y: 0, width, height: totalHeight, fill: '#ffffff'
-  }));
-
-  const rowHeader = createSvgElement('text', {
-    x: 12, y: 15, 'font-size': 10, 'font-weight': '600', fill: '#555555', 'font-family': 'sans-serif'
-  });
-  rowHeader.textContent = `Riga ${rowIndex + 1} · Batt. ${rowEvents[0]?.measure || 1}–${rowEvents[rowEvents.length - 1]?.measure || 1} (passi ${startIdx + 1}–${startIdx + rowEvents.length})`;
-  svg.appendChild(rowHeader);
-
-  // Rigo superiore: Chiave di violino (Mano Destra)
-  drawPrintableStaffLines(svg, leftMargin, width - rightMargin, trebleCenterY, lineSp, false);
-  const dxBadge = createSvgElement('text', {
-    x: 10, y: trebleCenterY - 2, 'font-size': 10.5, 'font-weight': '700', fill: '#7a3e28', 'font-family': 'sans-serif'
-  });
-  dxBadge.textContent = 'DX';
-  svg.appendChild(dxBadge);
-  const dxSubBadge = createSvgElement('text', {
-    x: 10, y: trebleCenterY + 11, 'font-size': 9, 'font-weight': '600', fill: '#7a3e28', 'font-family': 'sans-serif'
-  });
-  dxSubBadge.textContent = 'Violino';
-  svg.appendChild(dxSubBadge);
-
-  const dxRowTitle = createSvgElement('text', {
-    x: 10, y: dxLabelsY, 'font-size': 10, 'font-weight': '700', fill: '#7a3e28', 'font-family': 'sans-serif'
-  });
-  dxRowTitle.textContent = 'Note DX:';
-  svg.appendChild(dxRowTitle);
-
-  // Rigo inferiore: Chiave di basso (Mano Sinistra)
+  const lineSp = 17, stepPx = lineSp / 2;
+  const headRx = 10, headRy = 7, nameFont = count > 8 ? 19 : 25;
+  const trebleRefStep = 6, bassRefStep = -5;
+  const trebleBaseAbs = diatonicIndex('Mi', 4), bassBaseAbs = diatonicIndex('Sol', 2);
+  const hasLyric = Boolean(showLyrics && rowEvents.some(ev => ev.lyric));
+  const trebleCenterY = 122;
+  const bassCenterY = grandStaff ? trebleCenterY + 196 : null;
+  const totalHeight = (grandStaff ? bassCenterY + 74 : trebleCenterY + 84) + (hasLyric ? 34 : 0);
+  const svg = createSvgElement('svg', { viewBox: `0 0 ${width} ${totalHeight}`, width, height: totalHeight, xmlns: 'http://www.w3.org/2000/svg' });
+  svg.appendChild(createSvgElement('rect', { x: 0, y: 0, width, height: totalHeight, fill: '#ffffff' }));
+  // battuta, discreta
+  const mh = createSvgElement('text', { x: leftMargin, y: 30, 'font-size': 15, 'font-style': 'italic', fill: '#8a6a55', 'font-family': "Georgia, 'Times New Roman', serif" });
+  const m0 = rowEvents[0]?.measure || 1, m1 = rowEvents[rowEvents.length - 1]?.measure || 1;
+  mh.textContent = m0 === m1 ? `Battuta ${m0}` : `Battute ${m0}–${m1}`;
+  svg.appendChild(mh);
+  const drawStaff = (centerY, isBass) => {
+    for (let i = -2; i <= 2; i++) svg.appendChild(createSvgElement('line', { x1: leftMargin, y1: centerY + i * lineSp, x2: width - rightMargin, y2: centerY + i * lineSp, stroke: '#1c1713', 'stroke-width': 1.3 }));
+    const clef = createSvgElement('text', { x: leftMargin + 10, y: isBass ? centerY - lineSp + 14 : centerY + lineSp + 20, 'font-size': isBass ? 44 : 58, 'font-family': "Georgia, 'Times New Roman', serif", fill: '#1c1713' });
+    clef.textContent = isBass ? '𝄢' : '𝄞'; svg.appendChild(clef);
+  };
+  drawStaff(trebleCenterY, false);
   if (grandStaff) {
-    drawPrintableStaffLines(svg, leftMargin, width - rightMargin, bassCenterY, lineSp, true);
-    const sxBadge = createSvgElement('text', {
-      x: 10, y: bassCenterY - 2, 'font-size': 10.5, 'font-weight': '700', fill: '#47543a', 'font-family': 'sans-serif'
-    });
-    sxBadge.textContent = 'SX';
-    svg.appendChild(sxBadge);
-    const sxSubBadge = createSvgElement('text', {
-      x: 10, y: bassCenterY + 11, 'font-size': 9, 'font-weight': '600', fill: '#47543a', 'font-family': 'sans-serif'
-    });
-    sxSubBadge.textContent = 'Basso';
-    svg.appendChild(sxSubBadge);
-
-    const sxRowTitle = createSvgElement('text', {
-      x: 10, y: sxLabelsY, 'font-size': 10, 'font-weight': '700', fill: '#47543a', 'font-family': 'sans-serif'
-    });
-    sxRowTitle.textContent = 'Note SX:';
-    svg.appendChild(sxRowTitle);
+    drawStaff(bassCenterY, true);
+    svg.appendChild(createSvgElement('line', { x1: leftMargin, y1: trebleCenterY - 2 * lineSp, x2: leftMargin, y2: bassCenterY + 2 * lineSp, stroke: '#1c1713', 'stroke-width': 2.4 }));
   }
-
-  if (includeLyricRow) {
-    const lyrTitle = createSvgElement('text', {
-      x: 10, y: lyricY, 'font-size': 10, 'font-weight': '700', fill: '#5d493a', 'font-family': 'sans-serif'
+  // stanghette a cambio battuta
+  rowEvents.forEach((ev, idx) => {
+    if (idx && ev.measure !== rowEvents[idx - 1].measure) {
+      const bx = notesStartX + idx * colW;
+      svg.appendChild(createSvgElement('line', { x1: bx, y1: trebleCenterY - 2 * lineSp, x2: bx, y2: (grandStaff ? bassCenterY : trebleCenterY) + 2 * lineSp, stroke: '#1c1713', 'stroke-width': 1.4 }));
+    }
+  });
+  const drawGroup = (groupNotes, useBass, cx) => {
+    const refStep = useBass ? bassRefStep : trebleRefStep;
+    const baseAbs = useBass ? bassBaseAbs : trebleBaseAbs;
+    const centerY = useBass ? bassCenterY : trebleCenterY;
+    const placed = [];
+    [...groupNotes].sort((a, b) => b.midi - a.midi).forEach((n) => {
+      const stepFromC4 = diatonicIndex(n.noteName, n.octave) - diatonicIndex('Do', 4);
+      const stepInStaff = diatonicIndex(n.noteName, n.octave) - baseAbs;
+      const ny = centerY - (stepFromC4 - refStep) * stepPx;
+      const nx = cx + (groupNotes.some(o => o !== n && Math.abs(diatonicIndex(o.noteName, o.octave) - diatonicIndex(n.noteName, n.octave)) <= 1 && o.midi < n.midi) ? 10 : 0);
+      if (stepInStaff <= -2) for (let st = -2; st >= stepInStaff; st -= 2)
+        svg.appendChild(createSvgElement('line', { x1: nx - 14, y1: centerY - st * stepPx, x2: nx + 14, y2: centerY - st * stepPx, stroke: '#1c1713', 'stroke-width': 1.4 }));
+      if (stepInStaff >= 10) for (let st = 10; st <= stepInStaff; st += 2)
+        svg.appendChild(createSvgElement('line', { x1: nx - 14, y1: centerY - st * stepPx, x2: nx + 14, y2: centerY - st * stepPx, stroke: '#1c1713', 'stroke-width': 1.4 }));
+      const acc = Number(n.alter) === 1 ? '♯' : (Number(n.alter) === -1 ? '♭' : '');
+      if (acc) { const a = createSvgElement('text', { x: nx - 24, y: ny + 7, 'font-size': 20, 'font-weight': 'bold', fill: '#1c1713', 'font-family': 'sans-serif' }); a.textContent = acc; svg.appendChild(a); }
+      const hollow = ['whole', 'half', 'half-dotted'].includes(n.duration);
+      svg.appendChild(createSvgElement('ellipse', { cx: nx, cy: ny, rx: headRx, ry: headRy, transform: `rotate(-18 ${nx} ${ny})`, fill: hollow ? '#ffffff' : '#1c1713', stroke: '#1c1713', 'stroke-width': hollow ? 2 : 0 }));
+      if (n.duration !== 'whole') {
+        const stemUp = stepInStaff < 4, stemX = stemUp ? nx + 8 : nx - 8;
+        svg.appendChild(createSvgElement('line', { x1: stemX, y1: ny, x2: stemX, y2: stemUp ? ny - 46 : ny + 46, stroke: '#1c1713', 'stroke-width': 1.7 }));
+      }
+      // nome grande SOPRA la nota, livelli anti-sovrapposizione negli accordi
+      let ly = ny - 24;
+      for (let g = 0; g < 5 && placed.some(q => Math.abs(q - ly) < nameFont + 4); g++) ly -= nameFont + 5;
+      placed.push(ly);
+      const t = createSvgElement('text', { x: nx, y: Math.max(nameFont, ly), 'text-anchor': 'middle', 'font-size': nameFont, 'font-weight': '700', fill: '#8a452c', 'font-family': "Inter, system-ui, sans-serif", stroke: '#ffffff', 'stroke-width': 4, 'paint-order': 'stroke' });
+      t.textContent = (n.uncertain ? '?' : '') + formatItalianNote(n.noteName, n.alter, n.octave, showOctave);
+      svg.appendChild(t);
     });
-    lyrTitle.textContent = 'Testo:';
-    svg.appendChild(lyrTitle);
-  }
-
+  };
   rowEvents.forEach((ev, idx) => {
     const cx = notesStartX + idx * colW + colW / 2;
-
-    // Separatore verticale leggero tra un passo e il successivo
-    if (idx > 0) {
-      const sepX = notesStartX + idx * colW;
-      svg.appendChild(createSvgElement('line', {
-        x1: sepX, y1: trebleCenterY - 2 * lineSp, x2: sepX, y2: dxBlockBottom - 2,
-        stroke: '#e2d8c8', 'stroke-width': 0.9, 'stroke-dasharray': '2 2'
-      }));
-      if (grandStaff) {
-        svg.appendChild(createSvgElement('line', {
-          x1: sepX, y1: bassCenterY - 2 * lineSp, x2: sepX, y2: sxLabelsY + maxSxNotes * labelLineH - 2,
-          stroke: '#e2d8c8', 'stroke-width': 0.9, 'stroke-dasharray': '2 2'
-        }));
-      }
-    }
-
-    // Numero passo in alto sopra il rigo di violino
-    const stepNumEl = createSvgElement('text', {
-      x: cx, y: trebleCenterY - 2 * lineSp - 5,
-      'text-anchor': 'middle', 'font-size': 8.5, fill: '#777777', 'font-family': 'sans-serif'
-    });
-    stepNumEl.textContent = `#${startIdx + idx + 1}`;
-    svg.appendChild(stepNumEl);
-
-    const dxNotes = ev.notes.filter(n => n.hand !== 'SX').sort((a, b) => a.midi - b.midi);
-    const sxNotes = ev.notes.filter(n => n.hand === 'SX').sort((a, b) => a.midi - b.midi);
-
-    const drawHeadsGroup = (groupNotes, useBass) => {
-      const refStep = useBass ? bassRefStep : trebleRefStep;
-      const baseAbs = useBass ? bassBaseAbs : trebleBaseAbs;
-      const centerY = useBass ? bassCenterY : trebleCenterY;
-
-      groupNotes.forEach((n, nIdx) => {
-        const stepFromC4 = diatonicIndex(n.noteName, n.octave) - diatonicIndex('Do', 4);
-        const stepInStaff = diatonicIndex(n.noteName, n.octave) - baseAbs;
-        const ny = centerY - (stepFromC4 - refStep) * stepPx;
-
-        let xOffset = 0;
-        if (nIdx > 0 && Math.abs(stepFromC4 - (diatonicIndex(groupNotes[nIdx - 1].noteName, groupNotes[nIdx - 1].octave) - diatonicIndex('Do', 4))) <= 1) {
-          xOffset = 7;
-        }
-        const nx = cx + xOffset;
-
-        if (stepInStaff <= -2) {
-          for (let s = -2; s >= stepInStaff; s -= 2) {
-            const ly = centerY - s * stepPx;
-            svg.appendChild(createSvgElement('line', {
-              x1: nx - 8, y1: ly, x2: nx + 8, y2: ly, stroke: '#222222', 'stroke-width': 1.1
-            }));
-          }
-        } else if (stepInStaff >= 10) {
-          for (let s = 10; s <= stepInStaff; s += 2) {
-            const ly = centerY - s * stepPx;
-            svg.appendChild(createSvgElement('line', {
-              x1: nx - 8, y1: ly, x2: nx + 8, y2: ly, stroke: '#222222', 'stroke-width': 1.1
-            }));
-          }
-        }
-
-        const accSym = Number(n.alter) === 1 ? '♯' : (Number(n.alter) === -1 ? '♭' : '');
-        if (accSym) {
-          const accEl = createSvgElement('text', {
-            x: nx - 13, y: ny + 4, 'font-size': 12, 'font-weight': 'bold',
-            fill: '#111111', 'font-family': 'sans-serif'
-          });
-          accEl.textContent = accSym;
-          svg.appendChild(accEl);
-        }
-
-        svg.appendChild(createSvgElement('ellipse', {
-          cx: nx, cy: ny, rx: headRx, ry: headRy,
-          transform: `rotate(-18 ${nx} ${ny})`, fill: useBass ? '#47543a' : '#111111'
-        }));
-
-        const stemUp = stepInStaff < 4;
-        const stemX = stemUp ? nx + 4.7 : nx - 4.7;
-        const stemY2 = stemUp ? ny - 23 : ny + 23;
-        svg.appendChild(createSvgElement('line', {
-          x1: stemX, y1: ny, x2: stemX, y2: stemY2, stroke: useBass ? '#47543a' : '#111111', 'stroke-width': 1.1
-        }));
-        const nameEl = createSvgElement('text', {
-          x: nx, y: ny - 10, 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': '700',
-          fill: useBass ? '#47543a' : '#7a3e28', 'font-family': "Inter, system-ui, sans-serif",
-          stroke: '#ffffff', 'stroke-width': 2.4, 'paint-order': 'stroke'
-        });
-        nameEl.textContent = (n.uncertain ? '?' : '') + formatItalianNote(n.noteName, n.alter, n.octave, showOctave);
-        svg.appendChild(nameEl);
-      });
-    };
-
-    drawHeadsGroup(dxNotes, false);
-    if (grandStaff) {
-      drawHeadsGroup(sxNotes, true);
-    } else {
-      drawHeadsGroup(sxNotes, false);
-    }
-
-    if (includeLyricRow && ev.lyric) {
-      const maxChars = Math.max(4, Math.floor((colW - 6) / 6.2));
-      const shownText = ev.lyric.length > maxChars ? (ev.lyric.slice(0, Math.max(1, maxChars - 1)) + '…') : ev.lyric;
-      const lyrEl = createSvgElement('text', {
-        x: cx,
-        y: lyricY,
-        'text-anchor': 'middle',
-        'font-size': 10.5,
-        'font-weight': '600',
-        fill: '#3b2e25',
-        'font-family': "Georgia, 'Times New Roman', serif"
-      });
-      lyrEl.textContent = shownText;
-      const titleEl = createSvgElement('title');
-      titleEl.textContent = ev.lyric;
-      lyrEl.appendChild(titleEl);
-      svg.appendChild(lyrEl);
+    drawGroup(ev.notes.filter(n => n.hand !== 'SX'), false, cx);
+    drawGroup(ev.notes.filter(n => n.hand === 'SX'), grandStaff, cx);
+    if (hasLyric && ev.lyric) {
+      const t = createSvgElement('text', { x: cx, y: totalHeight - 10, 'text-anchor': 'middle', 'font-size': 16, 'font-style': 'italic', fill: '#3b2e25', 'font-family': "Georgia, 'Times New Roman', serif" });
+      t.textContent = ev.lyric; svg.appendChild(t);
     }
   });
-
-  const wrap = document.createElement('div');
-  wrap.className = 'pdf-staff-row';
-  wrap.appendChild(svg);
-  return wrap;
+  const wrap = document.createElement('div'); wrap.className = 'pdf-staff-row'; wrap.appendChild(svg); return wrap;
 }
 
 function renderPrintableNoteSheet() {
@@ -3241,7 +3108,7 @@ function renderPrintableNoteSheet() {
   const lyricCount = events.filter(e => e.lyric).length;
 
   printableSheetMetaEl.textContent =
-    `${currentScoreState.title || 'Spartito'}${currentScoreState.timeSignature ? ` · ${currentScoreState.timeSignature}` : ''} · ${events.length} eventi (${currentScoreState.notes.length} note)${lyricCount ? ` · ${lyricCount} testi MIDI` : ''} · ${rowCount} righe`;
+    `${currentScoreState.title || 'Spartito'}${currentScoreState.timeSignature ? ` · ${currentScoreState.timeSignature}` : ''} · ${currentScoreState.notes.length} note`;
 
   for (let r = 0; r < rowCount; r++) {
     const startIdx = r * perRow;
@@ -3321,6 +3188,17 @@ function openStandalonePrintView() {
   .pdf-staff-row { break-inside: avoid; page-break-inside: avoid; margin-bottom: 10px; }
   .pdf-staff-row svg { width: 100%; height: auto; display: block; }
   @media print { .no-print { display: none !important; } body { padding: 0; } }
+
+#scores.active{display:flex;flex-direction:column}
+#scores .e1-hero{order:1}#scoreWorkspace,#scoresEmptyState{order:2}#scores .library-bar{order:3}#scores .vault-bar{order:4}
+.library-row-main{min-width:0;overflow:hidden}.library-row-title{flex:1 1 auto;min-width:0}
+#home .home-upload-main{flex-wrap:nowrap;align-items:center}
+#home .home-upload-title{font-size:clamp(23px,6.4vw,32px);white-space:nowrap}
+#home .home-upload-formats{white-space:nowrap;font-size:11.5px}
+.pdf-rows-container{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.pdf-staff-row svg{width:100%;height:auto}
+.vault-modal{border-top:10px solid #4a2417;border-radius:18px}
+
 </style>
 </head>
 <body>
@@ -3343,16 +3221,33 @@ async function downloadNoteSheetPdf() {
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
     const pageW = doc.internal.pageSize.getWidth(), pageH = doc.internal.pageSize.getHeight();
-    const margin = 10, usableW = pageW - margin * 2, usableH = pageH - margin * 2 - 12;
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(13);
-    doc.text(currentScoreState.title || 'Spartito — nomi sopra le note', margin, margin + 4);
-    const ratio = scoreCanvas.height / scoreCanvas.width;
-    let w = usableW, h = w * ratio;
-    if (h > usableH) { h = usableH; w = h / ratio; }
-    doc.addImage(originalImg, 'JPEG', (pageW - w) / 2, margin + 10, w, h);
+    const margin = 12, usableW = pageW - margin * 2;
+    const titleH = 16, usableH = pageH - margin - titleH - 8;
+    // fette a piena larghezza: nomi grandi e leggibili, mai tutto lo spartito in miniatura
+    const sliceSrcH = Math.max(200, Math.floor(scoreCanvas.width * usableH / usableW));
+    const overlap = Math.round(sliceSrcH * 0.04);
+    let srcY = 0, page = 0;
+    while (srcY < scoreCanvas.height) {
+      if (page) doc.addPage();
+      const hSrc = Math.min(sliceSrcH, scoreCanvas.height - srcY);
+      const c = document.createElement('canvas'); c.width = scoreCanvas.width; c.height = hSrc;
+      const cx2 = c.getContext('2d'); cx2.fillStyle = '#ffffff'; cx2.fillRect(0, 0, c.width, c.height);
+      cx2.drawImage(scoreCanvas, 0, srcY, scoreCanvas.width, hSrc, 0, 0, c.width, c.height);
+      if (!page) {
+        doc.setFont('times', 'normal'); doc.setFontSize(20);
+        doc.text(currentScoreState.title || 'Spartito', margin, margin + 2);
+        doc.setFontSize(10); doc.setTextColor(120, 90, 70);
+        doc.text('nome sopra ogni nota', margin, margin + 8); doc.setTextColor(0, 0, 0);
+      }
+      doc.addImage(c.toDataURL('image/jpeg', 0.94), 'JPEG', margin, titleH + 4, usableW, usableW * hSrc / scoreCanvas.width);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(130, 110, 95);
+      doc.text(String(page + 1), pageW / 2, pageH - 7, { align: 'center' }); doc.setTextColor(0, 0, 0);
+      srcY += sliceSrcH - overlap; page++;
+      if (hSrc < sliceSrcH) break;
+    }
     const safe = (currentScoreState.title || 'spartito').toLowerCase().replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'spartito';
     doc.save(`${safe}-originale-nomi-sopra-note.pdf`);
-    omrStatusText.textContent = 'PDF dello spartito originale con nomi sopra le note scaricato.';
+    omrStatusText.textContent = 'PDF scaricato: nomi grandi sopra le note.';
     return;
   }
   renderPrintableNoteSheet();
@@ -3390,7 +3285,7 @@ async function downloadNoteSheetPdf() {
     doc.text(printableSheetMetaEl.textContent || '', marginX, yCursor);
     yCursor += 6;
 
-    const canUseSvg2Pdf = typeof window.svg2pdf === 'function' && svgs.length <= 25;
+    const canUseSvg2Pdf = typeof window.svg2pdf === 'function';
 
     for (let i = 0; i < svgs.length; i++) {
       const svgEl = svgs[i];
@@ -3412,11 +3307,11 @@ async function downloadNoteSheetPdf() {
           height: targetH
         });
       } else {
-        const rendered = await renderSvgRowToCanvasImage(svgEl, 1.5);
+        const rendered = await renderSvgRowToCanvasImage(svgEl, 2.4);
         doc.addImage(rendered.dataUrl, 'JPEG', marginX, yCursor, targetW, targetH);
       }
 
-      yCursor += targetH + 3;
+      yCursor += targetH + 7;
       if (i % 5 === 0 || i === svgs.length - 1) {
         omrStatusText.textContent = `Generazione PDF in corso (${i + 1}/${svgs.length} righe)...`;
       }
@@ -3464,13 +3359,16 @@ function refreshTranscriptionUI() {
   const notes = currentScoreState.notes;
   const uncertainCount = notes.filter(n => n.uncertain || n.handUncertain || n.durationUncertain).length;
   const certainCount = notes.length - uncertainCount;
-  document.getElementById('metricStaves').textContent = String(currentScoreState.staves.length);
-  document.getElementById('metricCertain').textContent = String(certainCount);
-  document.getElementById('metricUncertain').textContent = String(uncertainCount);
+  const _ms=document.getElementById('metricStaves'); if(_ms)_ms.textContent=String(currentScoreState.staves.length);
+  const _mc=document.getElementById('metricCertain'); if(_mc)_mc.textContent=String(certainCount);
+  const _mu=document.getElementById('metricUncertain'); if(_mu)_mu.textContent=String(uncertainCount);
   sendToLearnBtn.disabled = notes.length === 0;
   exportNoteSheetPdfBtn.disabled = notes.length === 0;
-  musicXmlOutput.value = buildMusicXmlFromState();
+  if (musicXmlOutput) musicXmlOutput.value = buildMusicXmlFromState();
   renderPrintableNoteSheet();
+  const _hasImg = notes.some(n => typeof n.x === 'number');
+  const _stage = document.querySelector('.canvas-stage'); if (_stage) _stage.style.display = _hasImg ? '' : 'none';
+  const _omrBtn = document.getElementById('runOmrBtn'); if (_omrBtn) _omrBtn.closest('.toolbar-group').style.display = _hasImg ? '' : 'none';
   drawOmrOverlayOnCanvas();
 }
 function openNoteEditor(note) {
@@ -3571,8 +3469,8 @@ document.getElementById('addManualNoteBtn').addEventListener('click', () => {
   persistLibrary();
 });
 
-document.getElementById('downloadXmlBtn').addEventListener('click', () => {
-  const blob = new Blob([musicXmlOutput.value], { type: 'application/vnd.recordare.musicxml+xml;charset=utf-8' });
+document.getElementById('downloadXmlBtn')?.addEventListener('click', () => {
+  const blob = new Blob([buildMusicXmlFromState()], { type: 'application/vnd.recordare.musicxml+xml;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = `${currentScoreState.title || 'spartito'}.musicxml`;
