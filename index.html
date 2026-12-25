@@ -614,6 +614,16 @@ html[data-theme="dark"] .home-staff svg line{stroke:#8a6a52}
 html[data-theme="dark"] .home-staff svg ellipse{fill:#e8d5bf}
 html[data-theme="dark"] .home-staff svg text{fill:#e6ab85}
 @media print{html[data-theme="dark"] body{background:#fff!important;color:#111!important}html[data-theme="dark"] .pdf-sheet-box{background:#fff!important}html[data-theme="dark"] .pdf-staff-row{background:#fff;padding:0}}
+
+/* Spartiti: niente buco quando non c'è immagine OMR da mostrare (MIDI/MusicXML) */
+#scoreWorkspace .studio-toolbar{margin-bottom:0}
+#scoreWorkspace .omr-grid.omr-empty{display:none}
+#scoreWorkspace .omr-grid.omr-compact{grid-template-columns:1fr;gap:0}
+#scoreWorkspace .pdf-sheet-box{margin-top:14px}
+#scoreWorkspace .pdf-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;padding-bottom:10px}
+#scoreWorkspace .pdf-page-line{margin:0;min-width:0}
+#scoreWorkspace .pdf-controls-row{flex:0 0 auto}
+@media print{#scoreWorkspace .pdf-sheet-box{margin-top:0}}
 </style>
 </head>
 <body>
@@ -1953,7 +1963,7 @@ function renderChords(active = 0) {
 renderChords(0);
 document.getElementById('correctNoteBtn')?.addEventListener('click', () => {
   const drawer = document.getElementById('noteEditorDrawer');
-  if (drawer.style.display !== 'none' && drawer.style.display) { drawer.style.display = 'none'; return; }
+  if (drawer.style.display !== 'none' && drawer.style.display) { drawer.style.display = 'none'; if (typeof refreshTranscriptionUI === 'function') refreshTranscriptionUI(); return; }
   const note = currentScoreState.notes.find(n => n.id === currentScoreState.editingId) ||
     currentScoreState.notes.find(n => n.uncertain || n.handUncertain || n.durationUncertain) ||
     currentScoreState.notes[0];
@@ -4077,11 +4087,23 @@ function refreshTranscriptionUI() {
   const _hasImg = notes.some(n => typeof n.x === 'number');
   const _stage = document.querySelector('.canvas-stage'); if (_stage) _stage.style.display = _hasImg ? '' : 'none';
   const _omrBtn = document.getElementById('runOmrBtn'); if (_omrBtn) _omrBtn.closest('.toolbar-group').style.display = _hasImg ? '' : 'none';
+  // Senza immagine OMR la griglia restava vuota in pagina (stato vuoto + editor chiuso):
+  // collassala del tutto, così tra le info del brano e il foglio non resta il buco.
+  const _grid = document.querySelector('#scoreWorkspace .omr-grid');
+  const _drawer = document.getElementById('noteEditorDrawer');
+  const _editorOpen = !!_drawer && _drawer.style.display !== 'none' && _drawer.style.display !== '';
+  const _hasStatus = !!(omrStatusText && omrStatusText.textContent.trim());
+  if (_grid) {
+    _grid.classList.toggle('omr-empty', !_hasImg && !_editorOpen && !_hasStatus);
+    _grid.classList.toggle('omr-compact', !_hasImg && (_editorOpen || _hasStatus));
+  }
   drawOmrOverlayOnCanvas();
 }
 function openNoteEditor(note) {
   const drawer = document.getElementById('noteEditorDrawer');
   drawer.style.display = 'grid';
+  const _grid = document.querySelector('#scoreWorkspace .omr-grid');
+  if (_grid) { _grid.classList.remove('omr-empty'); _grid.classList.add('omr-compact'); }
   document.getElementById('editorTitle').textContent = `Modifica nota (Battuta ${note.measure || 1}) · ${(note.uncertain || note.handUncertain || note.durationUncertain) ? 'Segnalata come incerta' : 'Confermata'}${note.reason ? ' · ' + note.reason : ''}`;
   document.getElementById('editNoteName').value = note.noteName;
   document.getElementById('editAlter').value = String(note.alter || 0);
