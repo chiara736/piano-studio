@@ -303,7 +303,10 @@ input[type=file]{display:none}
           </div>
           <div class="vault-field">
             <label for="vaultPassInput">Password</label>
-            <input id="vaultPassInput" type="password" autocomplete="current-password" placeholder="Password">
+            <div style="position:relative">
+              <input id="vaultPassInput" type="password" autocomplete="current-password" placeholder="Password" style="padding-right:48px">
+              <button id="togglePassBtn" type="button" aria-label="Mostra password" aria-pressed="false" title="Mostra password" style="position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:transparent;width:40px;height:40px;display:grid;place-items:center;font-size:19px;color:var(--terra-dark);cursor:pointer">👁️</button>
+            </div>
           </div>
           <div class="vault-field">
             <label for="vaultInviteInput">Codice invito (solo prima registrazione)</label>
@@ -1283,6 +1286,31 @@ async function getPdfJs() {
   return pdfJsLibPromise;
 }
 
+function medianOf(vals) { const a=[...vals].sort((x,y)=>x-y); return a.length ? a[Math.floor(a.length/2)] : 60; }
+function normalizeNoteHands(notes) {
+  if (!Array.isArray(notes) || !notes.length) return notes;
+  // 1) Chiave/pentagramma decidono la mano: violino=DX, basso=SX (anche sopra/sotto il Do centrale)
+  notes.forEach(n => {
+    if (n.clef === 'bass' || n.clef === 'F') n.hand = 'SX';
+    else if (n.clef === 'treble' || n.clef === 'G') n.hand = 'DX';
+    else if (n.staffNumber) n.hand = ((Number(n.staffNumber) - 1) % 2 === 1) ? 'SX' : 'DX';
+  });
+  // 2) MIDI salvati: la traccia decide (registrata nel motivo), mai il taglio a Do4 nota per nota
+  const trackOf = n => (n.midiTrack != null ? String(n.midiTrack) : ((String(n.reason||'').match(/traccia\s+(\d+)/i)||[])[1] || null));
+  const byTrack = new Map();
+  notes.forEach(n => { const t = trackOf(n); if (t != null && !n.staffNumber && !n.clef) { if (!byTrack.has(t)) byTrack.set(t, []); byTrack.get(t).push(n); } });
+  const substantial = [...byTrack.entries()].filter(([,g]) => g.length >= (byTrack.size <= 4 ? 1 : 3));
+  if (substantial.length >= 2) {
+    const ranked = substantial.map(([t,g]) => ({ t, g, med: medianOf(g.map(n=>n.midi)) })).sort((a,b)=>a.med-b.med);
+    ranked.forEach((r, i) => { const hand = i === 0 ? 'SX' : (i === ranked.length-1 ? 'DX' : (r.med < 60 ? 'SX' : 'DX')); r.g.forEach(n => { n.hand = hand; n.handUncertain = false; }); });
+  } else if (substantial.length === 1) {
+    // Una sola traccia: accordo intero alla stessa mano (mediana dell'accordo), mano stimata e segnalata
+    const clusters = new Map();
+    substantial[0][1].forEach(n => { const k = n.chordGroup || n.id; if (!clusters.has(k)) clusters.set(k, []); clusters.get(k).push(n); });
+    clusters.forEach(g => { const hand = medianOf(g.map(n=>n.midi)) < 60 ? 'SX' : 'DX'; g.forEach(n => { n.hand = hand; n.handUncertain = true; }); });
+  }
+  return notes;
+}
 function persistLibrary() {
   try {
     if (currentScoreState.id && currentScoreState.title) {
@@ -1530,7 +1558,7 @@ function loadSavedRecordIntoWorkspace(record) {
     baseImage: null,
     baseCanvasSnapshot: null,
     staves: [],
-    notes: JSON.parse(JSON.stringify(record.notes || [])),
+    notes: normalizeNoteHands(JSON.parse(JSON.stringify(record.notes || []))),
     editingId: null
   };
   document.getElementById('noteEditorDrawer').style.display = 'none';
@@ -1570,7 +1598,7 @@ function restoreLibrary() {
       tempoValueEl.textContent = `${parsed.bpm} BPM`;
     }
     if (Array.isArray(parsed.library)) {
-      savedLibrary = parsed.library;
+      savedLibrary = parsed.library; savedLibrary.forEach(r => normalizeNoteHands(r.notes));
       renderLibraryBar();
       const active = savedLibrary.find(x => x.id === parsed.activeId) || savedLibrary[0];
       if (active) loadSavedRecordIntoWorkspace(active);
@@ -1784,6 +1812,18 @@ function parseMidiArrayBuffer(arrayBuffer) {
     return { ...n, snappedTick, duration };
   });
 
+  // Mano dalla traccia/canale (come i due pentagrammi), MAI tagliando l'accordo al Do centrale
+  const midiGroups = new Map();
+  quantizedEvents.forEach(ev => { const k = ev.track + ':' + ev.channel; if (!midiGroups.has(k)) midiGroups.set(k, []); midiGroups.get(k).push(ev); });
+  const substantialGroups = [...midiGroups.entries()].filter(([,g]) => g.length >= (midiGroups.size <= 4 ? 1 : 3));
+  const groupHand = new Map();
+  if (substantialGroups.length >= 2) {
+    substantialGroups.map(([k,g]) => ({ k, med: medianOf(g.map(e=>e.midi)) })).sort((a,b)=>a.med-b.med)
+      .forEach((r,i,arr) => groupHand.set(r.k, i === 0 ? 'SX' : (i === arr.length-1 ? 'DX' : (r.med < 60 ? 'SX' : 'DX'))));
+  }
+  const clusterMedian = new Map();
+  quantizedEvents.forEach(ev => { if (!clusterMedian.has(ev.snappedTick)) clusterMedian.set(ev.snappedTick, []); clusterMedian.get(ev.snappedTick).push(ev.midi); });
+  clusterMedian.forEach((v,k) => clusterMedian.set(k, medianOf(v)));
   const ticksPerMeasure = tpqn * 4;
   const tickToGroup = new Map();
   let groupCounter = 1;
@@ -1795,7 +1835,9 @@ function parseMidiArrayBuffer(arrayBuffer) {
     const isSharpSemi = [1, 3, 6, 8, 10].includes(semi);
     const octave = Math.floor(ev.midi / 12) - 1;
     const measure = Math.floor(ev.snappedTick / ticksPerMeasure) + 1;
-    const hand = ev.midi < 60 ? 'SX' : 'DX';
+    const gHand = groupHand.get(ev.track + ':' + ev.channel);
+    const hand = gHand || (clusterMedian.get(ev.snappedTick) < 60 ? 'SX' : 'DX');
+    const handUncertain = !gHand;
 
     if (!tickToGroup.has(ev.snappedTick)) {
       tickToGroup.set(ev.snappedTick, `mid-grp-${groupCounter++}`);
@@ -1805,6 +1847,8 @@ function parseMidiArrayBuffer(arrayBuffer) {
       id: `mid-${idx + 1}`,
       measure,
       hand,
+      handUncertain,
+      midiTrack: ev.track,
       noteName: baseDiatonic,
       alter: isSharpSemi ? 1 : 0,
       octave,
@@ -1812,7 +1856,7 @@ function parseMidiArrayBuffer(arrayBuffer) {
       midi: ev.midi,
       chordGroup: tickToGroup.get(ev.snappedTick),
       uncertain: false,
-      reason: `Importata da file MIDI (traccia ${ev.track + 1}, battuta ${measure})`
+        reason: `Importata da file MIDI (traccia ${ev.track + 1}, battuta ${measure})${handUncertain ? ' · mano stimata: traccia unica' : ' · mano dalla traccia'}`
     });
   });
 
@@ -2113,6 +2157,24 @@ function runClientSideOmrOnCanvas() {
     }
   }
 
+  // Sistemi pianistici: coppia violino(DX)+basso(SX) per vicinanza verticale; la chiave decide la mano
+  let systemCounter = 0;
+  for (let si = 0; si < staves.length;) {
+    const cur = staves[si], nxt = staves[si + 1];
+    const avgSp = nxt ? (cur.spacing + nxt.spacing) / 2 : cur.spacing;
+    const gap = nxt ? nxt.topY - cur.bottomY : Infinity;
+    const xOverlap = nxt ? Math.min(cur.x1, nxt.x1) - Math.max(cur.x0, nxt.x0) : 0;
+    const afterPair = staves[si + 2];
+    const gapAfterPair = afterPair ? afterPair.topY - nxt.bottomY : Infinity;
+    if (nxt && gap > 0 && gap < avgSp * 15 && gap <= gapAfterPair * 1.2 && xOverlap > avgSp * 8) {
+      cur.clef = 'treble'; cur.hand = 'DX'; cur.systemIndex = systemCounter;
+      nxt.clef = 'bass'; nxt.hand = 'SX'; nxt.systemIndex = systemCounter;
+      systemCounter++; si += 2;
+    } else {
+      cur.clef = 'treble'; cur.hand = 'DX'; cur.clefUncertain = true; cur.systemIndex = systemCounter;
+      systemCounter++; si += 1;
+    }
+  }
   const cleanBinary = new Uint8Array(binary);
   staves.forEach(st => {
     const minThick = Math.max(3, Math.round(st.spacing * 0.36));
@@ -2134,8 +2196,8 @@ function runClientSideOmrOnCanvas() {
 
   staves.forEach((staff, staffIdx) => {
     const sp = staff.spacing;
-    const isBass = staves.length >= 2 && (staffIdx % 2 === 1);
-    const hand = isBass ? 'SX' : 'DX';
+    const isBass = staff.hand === 'SX';
+    const hand = staff.hand || 'DX';
     const baseNote = isBass ? { name: 'Sol', octave: 2 } : { name: 'Mi', octave: 4 };
     const baseAbs = diatonicIndex(baseNote.name, baseNote.octave);
 
@@ -2145,6 +2207,17 @@ function runClientSideOmrOnCanvas() {
     const xStart = Math.min(staff.x1, Math.round(staff.x0 + Math.max(48, sp * leftMarginFactor)));
     const xEnd = staff.x1;
     if (xEnd - xStart < 15) return;
+    // Armatura di chiave sospetta: glifi tra chiave e prima nota (diesis/bemolli non letti -> note segnalate)
+    let keyGlyphGroups = 0, inGlyph = false;
+    for (let gx = Math.round(staff.x0 + sp * 3.4); gx < xStart - sp * 0.2; gx++) {
+      let colDark = 0;
+      for (let gy = Math.round(staff.topY - sp * 0.3); gy <= Math.round(staff.bottomY + sp * 0.3); gy++)
+        if (binary[gy * w + gx] && !staff.linesY.some(ly => Math.abs(gy - ly) <= 1.6)) colDark++;
+      const isGlyphCol = colDark > sp * 0.8;
+      if (isGlyphCol && !inGlyph) { keyGlyphGroups++; inGlyph = true; }
+      if (!isGlyphCol) inGlyph = false;
+    }
+    staff.keySignatureSuspected = keyGlyphGroups >= 2;
 
     const barlinesX = [];
     for (let x = xStart + 8; x < xEnd - 6; x++) {
@@ -2165,8 +2238,9 @@ function runClientSideOmrOnCanvas() {
     }
     staff.barlinesX = barlinesX;
 
-    const yTop = Math.max(0, Math.round(staff.topY - sp * 2.1));
-    const yBot = Math.min(h - 1, Math.round(staff.bottomY + sp * 2.1));
+    const prevStaff = staves[staffIdx - 1], nextStaff = staves[staffIdx + 1];
+    const yTop = Math.max(0, Math.round(staff.topY - sp * 3.6), prevStaff ? Math.round(prevStaff.bottomY + sp * 0.8) : 0);
+    const yBot = Math.min(h - 1, Math.round(staff.bottomY + sp * 3.6), nextStaff ? Math.round(nextStaff.topY - sp * 0.8) : h - 1);
     const roiW = xEnd - xStart + 1;
     const roiH = yBot - yTop + 1;
     if (roiW <= 4 || roiH <= 4) return;
@@ -2238,31 +2312,63 @@ function runClientSideOmrOnCanvas() {
 
         const bw = maxX - minX + 1;
         const bh = maxY - minY + 1;
-        const minHeadArea = Math.max(8, Math.round(sp * sp * 0.14));
-        if (area < minHeadArea || bw < sp * 0.38 || bw > sp * 1.45 || bh > sp * 1.25 || bw > bh * 2.1) continue;
-
         const centerX = xStart + (sumX / area);
         const centerY = yTop + (sumY / area);
+        const approxStep = (staff.bottomY - centerY) / (sp / 2);
+        const onLedger = approxStep < -1 || approxStep > 9;
+        const minHeadArea = Math.max(8, Math.round(sp * sp * 0.14));
+        if (area < minHeadArea || bw < sp * 0.38 || bw > sp * (onLedger ? 2.7 : 1.45) || bh > sp * 1.25 || (!onLedger && bw > bh * 2.1)) continue;
 
         const halfStepPx = sp / 2;
         const rawSteps = (staff.bottomY - centerY) / halfStepPx;
         const roundedStep = Math.round(rawSteps);
         const deviation = Math.abs(rawSteps - roundedStep);
-        if (roundedStep < -5 || roundedStep > 13) continue;
+        if (roundedStep < -7 || roundedStep > 15) continue;
 
         const diatonic = noteFromDiatonicIndex(baseAbs + roundedStep);
         const isDuplicate = staffCandidates.some(
-          c => Math.abs(c.midi - diatonic.midi) <= 1 && Math.abs(c.x - centerX) < sp * 0.95
+          c => c.midi === diatonic.midi && Math.abs(c.x - centerX) < sp * 0.6
         );
         if (isDuplicate) continue;
 
-        const isUncertain = deviation > 0.30 || roundedStep < -2 || roundedStep > 10;
+        // Gambo: linea verticale attaccata alla testa (senza gambo puo' essere testo/simbolo o nota lunga)
+        let hasStem = false;
+        const stemCols = [];
+        for (let o = -2; o <= sp * 0.4; o++) { stemCols.push(centerX + bw / 2 + o); stemCols.push(centerX - bw / 2 - o); }
+        stemCols.forEach(sx => {
+          [1, -1].forEach(dir => {
+            let run = 0, gapRun = 0;
+            for (let d = 0; d < sp * 3.4; d++) {
+              const yy = Math.round(centerY + dir * d), xx = Math.round(sx);
+              if (yy < 0 || yy >= h || xx < 0 || xx >= w) break;
+              if (binary[yy * w + xx]) { run++; gapRun = 0; }
+              else if (++gapRun > 2) break;
+            }
+            if (run >= sp * 1.7) hasStem = true;
+          });
+        });
+        // Alterazione locale sospetta: glifo stretto subito a sinistra della testa
+        let accidentalDark = 0;
+        for (let ay = Math.round(centerY - sp * 0.75); ay <= Math.round(centerY + sp * 0.75); ay++)
+          for (let ax = Math.round(centerX - bw / 2 - sp * 1.15); ax < centerX - bw / 2 - sp * 0.12; ax++)
+            if (ay >= 0 && ay < h && ax >= 0 && ax < w && binary[ay * w + ax] && !staff.linesY.some(ly => Math.abs(ay - ly) <= 2.6)) accidentalDark++;
+        const accidentalSuspected = accidentalDark > sp * sp * 0.24;
+        const uncertainReasons = [];
+        if (deviation > 0.24) uncertainReasons.push('posizione intermedia tra linea e spazio');
+        if (roundedStep < -1 || roundedStep > 9) uncertainReasons.push('taglio addizionale');
+        if (!hasStem) uncertainReasons.push('gambo non rilevato');
+        if (accidentalSuspected) uncertainReasons.push('possibile alterazione non letta');
+        if (staff.keySignatureSuspected) uncertainReasons.push('armatura di chiave non letta');
+        if (staff.clefUncertain) uncertainReasons.push('chiave del pentagramma non verificata');
+        const isUncertain = uncertainReasons.length > 0;
         const barIdx = barlinesX.filter(bx => bx < centerX).length;
         const localMeasure = (barlinesX.length ? barIdx + 1 : 1) + runningMeasureOffset;
 
         staffCandidates.push({
           id: `n-${noteCounter++}`,
           staffNumber: staffIdx + 1,
+          systemIndex: staff.systemIndex,
+          clef: staff.clef,
           measure: localMeasure,
           hand,
           noteName: diatonic.name,
@@ -2272,7 +2378,8 @@ function runClientSideOmrOnCanvas() {
           midi: diatonic.midi,
           stepFromBottom: roundedStep,
           uncertain: isUncertain,
-          reason: isUncertain ? 'Taglio addizionale o posizione intermedia: verificare' : 'Rilevata sul pentagramma',
+          durationUncertain: true,
+          reason: (isUncertain ? 'Incerta: ' + uncertainReasons.join(', ') + ' · ' : 'Rilevata sul pentagramma · ') + 'durata non verificata',
           x: centerX,
           y: centerY
         });
@@ -2308,7 +2415,7 @@ function runClientSideOmrOnCanvas() {
   if (!staves.length) {
     omrStatusText.textContent = 'Nessun pentagramma nitido rilevato automaticamente. Prova a regolare il contrasto o aggiungi manualmente le note.';
   } else {
-    omrStatusText.textContent = `Analisi completata: ${staves.length} pentagrammi e ${detectedNotes.length} note estratte. Tocca una nota sullo spartito per ascoltarla o correggerla.`;
+    omrStatusText.textContent = `Analisi completata: ${staves.length} pentagrammi e ${detectedNotes.length} note estratte (${detectedNotes.filter(n=>n.uncertain).length} incerte segnalate con ?). Tocca una nota sullo spartito per ascoltarla o correggerla.`;
   }
 }
 
@@ -2318,7 +2425,7 @@ function drawOmrOverlayOnCanvas() {
   }
   scoreCtx.save();
   currentScoreState.staves.forEach((st, idx) => {
-    const isBass = currentScoreState.staves.length >= 2 && (idx % 2 === 1);
+    const isBass = st.hand === 'SX';
     scoreCtx.strokeStyle = isBass ? 'rgba(135, 145, 122, 0.55)' : 'rgba(185, 111, 82, 0.55)';
     scoreCtx.lineWidth = 1.5;
     scoreCtx.strokeRect(
@@ -2470,7 +2577,7 @@ function assignChordGroupsFromCoordinates(notes, staves) {
   const bySystem = new Map();
   notes.forEach(n => {
     const stIdx = (n.staffNumber || 1) - 1;
-    const sysIdx = staves.length >= 2 ? Math.floor(stIdx / 2) : stIdx;
+    const sysIdx = n.systemIndex != null ? n.systemIndex : (staves.length >= 2 ? Math.floor(stIdx / 2) : stIdx);
     if (!bySystem.has(sysIdx)) bySystem.set(sysIdx, []);
     bySystem.get(sysIdx).push(n);
   });
@@ -2547,11 +2654,14 @@ function assignChordGroupsFromCoordinates(notes, staves) {
 function loadFromMusicXmlString(xmlText, fileName) {
   const parser = new DOMParser();
   const doc = parser.parseFromString(xmlText, 'application/xml');
-  const measures = [...doc.querySelectorAll('measure')];
+  const parts = [...doc.querySelectorAll('part')];
   const loaded = [];
   let counter = 1;
   let globalStep = 1;
-
+  const globalTickGroups = new Map();
+  (parts.length ? parts : [doc]).forEach(partEl => {
+  const clefByStaff = {};
+  const measures = [...partEl.querySelectorAll('measure')];
   measures.forEach((mEl, mIdx) => {
     const mNum = Number(mEl.getAttribute('number')) || (mIdx + 1);
     let cursorTick = 0;
@@ -2570,6 +2680,14 @@ function loadFromMusicXmlString(xmlText, fileName) {
         cursorTick += dur;
         return;
       }
+      if (tag === 'attributes') {
+        [...child.querySelectorAll('clef')].forEach(cEl => {
+          const num = Number(cEl.getAttribute('number') || '1') || 1;
+          const sign = (cEl.querySelector('sign')?.textContent || '').trim();
+          if (sign) clefByStaff[num] = sign;
+        });
+        return;
+      }
       if (tag !== 'note') return;
 
       const isChord = Boolean(child.querySelector('chord'));
@@ -2586,7 +2704,10 @@ function loadFromMusicXmlString(xmlText, fileName) {
       const stepRaw = (pitch.querySelector('step')?.textContent || '').trim();
       const octave = Number((pitch.querySelector('octave')?.textContent || '4').trim());
       const alter = Number((pitch.querySelector('alter')?.textContent || '0').trim()) || 0;
-      const staffNum = Number((child.querySelector('staff')?.textContent || '1').trim()) || 1;
+      const staffRaw = (child.querySelector('staff')?.textContent || '').trim();
+      const staffNum = Number(staffRaw || '1') || 1;
+      const clefSign = clefByStaff[staffNum] || clefByStaff[1] || '';
+      const handFromClef = clefSign === 'F' ? 'SX' : (clefSign === 'G' ? 'DX' : null);
       const typeRaw = (child.querySelector('type')?.textContent || 'quarter').trim();
       const itName = ENGLISH_TO_ITALIAN[stepRaw] || (ITALIAN_DIATONIC.includes(stepRaw) ? stepRaw : null);
       if (!itName || Number.isNaN(octave)) return;
@@ -2595,7 +2716,10 @@ function loadFromMusicXmlString(xmlText, fileName) {
         id: `xml-${counter++}`,
         measure: mNum,
         startTick,
-        hand: staffNum === 2 ? 'SX' : 'DX',
+        hand: handFromClef || (staffNum === 2 ? 'SX' : 'DX'),
+        handUncertain: !handFromClef && !staffRaw,
+        staffNumber: staffNum,
+        clef: clefSign === 'F' ? 'bass' : (clefSign === 'G' ? 'treble' : undefined),
         noteName: itName,
         alter,
         octave,
@@ -2606,13 +2730,13 @@ function loadFromMusicXmlString(xmlText, fileName) {
       });
     });
 
-    const tickGroups = new Map();
     measureNotes.forEach(n => {
-      const key = n.startTick;
-      if (!tickGroups.has(key)) tickGroups.set(key, `grp-${globalStep++}`);
-      n.chordGroup = tickGroups.get(key);
+      const key = mNum + ':' + n.startTick;
+      if (!globalTickGroups.has(key)) globalTickGroups.set(key, `grp-${globalStep++}`);
+      n.chordGroup = globalTickGroups.get(key);
       loaded.push(n);
     });
+  });
   });
 
   currentScoreState.staves = [];
@@ -2899,7 +3023,7 @@ function buildPrintableRowSvg(rowEvents, opts) {
           fill: useBass ? '#47543a' : '#7a3e28', 'font-family': "Inter, system-ui, sans-serif",
           stroke: '#ffffff', 'stroke-width': 2.4, 'paint-order': 'stroke'
         });
-        nameEl.textContent = formatItalianNote(n.noteName, n.alter, n.octave, showOctave);
+        nameEl.textContent = (n.uncertain ? '?' : '') + formatItalianNote(n.noteName, n.alter, n.octave, showOctave);
         svg.appendChild(nameEl);
       });
     };
@@ -3175,8 +3299,8 @@ sheetEventsPerRowEl.addEventListener('change', renderPrintableNoteSheet);
 
 function refreshTranscriptionUI() {
   const notes = currentScoreState.notes;
-  const certainCount = notes.filter(n => !n.uncertain).length;
-  const uncertainCount = notes.filter(n => n.uncertain).length;
+  const uncertainCount = notes.filter(n => n.uncertain || n.handUncertain || n.durationUncertain).length;
+  const certainCount = notes.length - uncertainCount;
   document.getElementById('metricStaves').textContent = String(currentScoreState.staves.length);
   document.getElementById('metricCertain').textContent = String(certainCount);
   document.getElementById('metricUncertain').textContent = String(uncertainCount);
@@ -3189,7 +3313,7 @@ function refreshTranscriptionUI() {
 function openNoteEditor(note) {
   const drawer = document.getElementById('noteEditorDrawer');
   drawer.style.display = 'grid';
-  document.getElementById('editorTitle').textContent = `Modifica nota (Battuta ${note.measure || 1}) · ${note.uncertain ? 'Segnalata come incerta' : 'Confermata'}`;
+  document.getElementById('editorTitle').textContent = `Modifica nota (Battuta ${note.measure || 1}) · ${(note.uncertain || note.handUncertain || note.durationUncertain) ? 'Segnalata come incerta' : 'Confermata'}${note.reason ? ' · ' + note.reason : ''}`;
   document.getElementById('editNoteName').value = note.noteName;
   document.getElementById('editAlter').value = String(note.alter || 0);
   document.getElementById('editOctave').value = String(note.octave);
@@ -3208,7 +3332,7 @@ document.getElementById('saveEditBtn').addEventListener('click', () => {
   note.hand = document.getElementById('editHand').value;
   note.measure = Math.max(1, Number(document.getElementById('editMeasure').value) || 1);
   note.midi = computeMidi(note.noteName, note.alter, note.octave);
-  note.uncertain = false;
+  note.uncertain = false; note.handUncertain = false; note.durationUncertain = false;
   note.reason = 'Verificata manualmente';
   triggerSound(note.midi, 1.0);
   drawOmrOverlayOnCanvas();
@@ -3243,8 +3367,8 @@ document.getElementById('splitFromChordBtn').addEventListener('click', () => {
 
 document.getElementById('confirmAllBtn').addEventListener('click', () => {
   currentScoreState.notes.forEach(n => {
-    if (n.uncertain) {
-      n.uncertain = false;
+    if (n.uncertain || n.handUncertain || n.durationUncertain) {
+      n.uncertain = false; n.handUncertain = false; n.durationUncertain = false;
       n.reason = 'Confermata in blocco';
     }
   });
@@ -3353,9 +3477,9 @@ function getFilteredStudyEvents() {
   events.forEach(ev => {
     ev.notes.sort((a, b) => a.midi - b.midi);
     ev.duration = ev.notes[0]?.duration || 'quarter';
-    ev.hasUncertain = ev.notes.some(x => x.uncertain);
+    ev.hasUncertain = ev.notes.some(x => x.uncertain || x.handUncertain || x.durationUncertain);
     ev.hands = [...new Set(ev.notes.map(x => x.hand || 'DX'))];
-    ev.label = ev.notes.map(x => formatItalianNote(x.noteName, x.alter, x.octave)).join(' + ');
+    ev.label = ev.notes.map(x => (x.uncertain ? '?' : '') + formatItalianNote(x.noteName, x.alter, x.octave)).join(' + ');
   });
 
   return events;
@@ -3553,7 +3677,7 @@ function mergeLibrary(remote) {
   [...(remote || []), ...savedLibrary].forEach(r => {
     if (r?.id && (!map.has(r.id) || (r.updatedAt || 0) >= (map.get(r.id).updatedAt || 0))) map.set(r.id, r);
   });
-  savedLibrary = [...map.values()].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, 50);
+  savedLibrary = [...map.values()].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, 50); savedLibrary.forEach(r => normalizeNoteHands(r.notes));
 }
 async function pullCloud() {
   if (!syncUser || !navigator.onLine) return;
@@ -3601,6 +3725,14 @@ openVaultBtn.addEventListener('click', openVault);
 headerAuthBtn?.addEventListener('click', () => { if (syncUser) switchView('scores'); else openVault(); });
 vaultModal.addEventListener('click', e => { if (e.target === vaultModal) vaultModal.classList.remove('open'); });
 document.getElementById('closeVaultBtn').addEventListener('click', () => vaultModal.classList.remove('open'));
+document.getElementById('togglePassBtn')?.addEventListener('click', e => {
+  const show = vaultPassInput.type === 'password';
+  vaultPassInput.type = show ? 'text' : 'password';
+  e.currentTarget.textContent = show ? '🙈' : '👁️';
+  e.currentTarget.setAttribute('aria-label', show ? 'Nascondi password' : 'Mostra password');
+  e.currentTarget.setAttribute('aria-pressed', String(show));
+  vaultPassInput.focus();
+});
 document.getElementById('submitVaultBtn').addEventListener('click', () => authAction(false));
 document.getElementById('registerVaultBtn')?.addEventListener('click', () => authAction(true));
 lockVaultBtn.addEventListener('click', async () => {

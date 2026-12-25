@@ -7,10 +7,11 @@ async function sha256hex(text) {
   const h = await crypto.subtle.digest('SHA-256', enc.encode(text));
   return [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, '0')).join('');
 }
-async function hashPassword(password, saltB64) {
+const PBKDF2_ITERATIONS = 100000; // limite Cloudflare Workers: oltre -> errore server
+async function hashPassword(password, saltB64, iterations = PBKDF2_ITERATIONS) {
   const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
   const bits = await crypto.subtle.deriveBits(
-    { name: 'PBKDF2', hash: 'SHA-256', salt: unb64(saltB64), iterations: 120000 }, key, 256);
+    { name: 'PBKDF2', hash: 'SHA-256', salt: unb64(saltB64), iterations: Math.min(iterations || PBKDF2_ITERATIONS, 100000) }, key, 256);
   return b64(bits);
 }
 function json(data, status = 200, origin = ORIGIN) {
@@ -53,7 +54,7 @@ export default {
           return json({ error: 'Codice invito non valido' }, 403);
         if (await env.PIANO_KV.get('user:' + email)) return json({ error: 'Account già esistente: accedi' }, 409);
         const salt = b64(crypto.getRandomValues(new Uint8Array(16)).buffer);
-        await env.PIANO_KV.put('user:' + email, JSON.stringify({ salt, hash: await hashPassword(password, salt), createdAt: Date.now() }));
+        await env.PIANO_KV.put('user:' + email, JSON.stringify({ salt, hash: await hashPassword(password, salt), iterations: PBKDF2_ITERATIONS, createdAt: Date.now() }));
         return json({ token: await makeSession(env, email), email });
       }
       if (url.pathname === '/login' && req.method === 'POST') {
@@ -61,7 +62,7 @@ export default {
         const raw = await env.PIANO_KV.get('user:' + email);
         if (!raw) return json({ error: 'Account non trovato: crealo con il codice invito' }, 401);
         const user = JSON.parse(raw);
-        if (await hashPassword(String(body.password || ''), user.salt) !== user.hash)
+        if (await hashPassword(String(body.password || ''), user.salt, user.iterations) !== user.hash)
           return json({ error: 'Password non corretta' }, 401);
         return json({ token: await makeSession(env, email), email });
       }
