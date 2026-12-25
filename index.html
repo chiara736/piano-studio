@@ -215,6 +215,49 @@ input[type=file]{display:none}
   #noteReference{grid-template-columns:repeat(3,minmax(0,1fr))!important}
   .key:not(.black){font-size:0;padding-bottom:4px}
 }
+
+/* Panoramica C editoriale */
+.topbar{background:rgba(250,246,238,.96);border-bottom:1px solid #e2d5c4}
+.brand{font-family:Inter,ui-sans-serif,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.22em;text-transform:uppercase}
+.brand-mark{display:none}
+.top-note{display:none}
+.header-auth-btn{background:transparent;color:var(--terra-dark);box-shadow:none;border-radius:0;border-bottom:2px solid var(--terra);padding:8px 2px;min-height:40px;font-weight:650}
+.header-auth-btn:hover,.header-auth-btn:active{background:transparent;color:var(--ink)}
+.sidebar{background:transparent}
+.nav button{border-radius:0;border-bottom:2px solid transparent;padding:12px 14px}
+.nav button.active{background:transparent;color:var(--terra-dark);border-bottom-color:var(--terra)}
+.nav button:hover{background:transparent;color:var(--ink)}
+.nav-icon{display:none}
+#home{max-width:760px}
+.home-kicker{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--terra-dark);font-weight:700;margin:18px 0 22px}
+#home h1{font-size:clamp(42px,9vw,64px);line-height:1.02;letter-spacing:-1.5px;margin-bottom:18px}
+#home h1 em{font-weight:400}
+.home-lead{color:var(--muted);font-size:16px;line-height:1.65;max-width:520px;margin-bottom:30px}
+.home-upload{display:block;width:100%;text-align:left;border:0;border-radius:8px;background:#a85a40;color:#fff8f1;padding:24px 26px;cursor:pointer;transition:background .2s}
+.home-upload:hover,.home-upload:active{background:#96543d}
+.home-upload.drag{outline:2px dashed #96543d;outline-offset:4px}
+.home-upload-main{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.home-upload-plus{font-size:22px;font-weight:300}
+.home-upload-title{font-family:Georgia,serif;font-size:clamp(25px,6vw,32px)}
+.home-upload-formats{margin-left:auto;font-size:12px;letter-spacing:.04em;opacity:.9}
+.home-drop-hint{display:block;margin-top:8px;font-size:12px;opacity:.85}
+#home .file-info{margin-top:10px}
+.home-staff{margin:34px 0 8px}
+.home-staff-label{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--terra-dark);font-weight:700}
+.home-staff svg{width:100%;height:auto;display:block}
+.home-section-label{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--terra-dark);font-weight:700;margin:34px 0 4px}
+.home-rows{border-top:1px solid #ddd0bf}
+.home-row{display:flex;align-items:baseline;gap:22px;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid #ddd0bf;padding:20px 2px;color:var(--ink);cursor:pointer}
+.home-row:hover .home-row-title,.home-row:active .home-row-title{color:var(--terra-dark)}
+.home-row-num{font-size:12px;color:var(--terra-dark);min-width:24px}
+.home-row-title{font-family:Georgia,serif;font-size:clamp(21px,5vw,27px);white-space:nowrap}
+.home-row-meta{margin-left:auto;text-align:right;font-size:13px;color:var(--muted)}
+.home-row-arrow{color:var(--terra-dark);font-size:18px}
+.home-keys{margin:36px 0 14px;border:1px solid #ddd0bf;height:44px;position:relative;background:repeating-linear-gradient(90deg,#fffdf8 0 34px,#ddd0bf 34px 35px);overflow:hidden}
+.home-keys i{position:absolute;top:0;width:19px;height:27px;background:#2e2620}
+.home-foot{display:flex;justify-content:space-between;gap:16px;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);padding-bottom:10px}
+@media(max-width:850px){.sidebar{padding:0 14px}.nav{gap:18px}.nav button{padding:12px 2px}.home-row{gap:14px}.home-row-meta{font-size:12px}}
+@media(max-width:430px){.home-row-title{white-space:normal}.home-upload-formats{margin-left:38px}}
 </style>
 </head>
 <body>
@@ -228,40 +271,41 @@ input[type=file]{display:none}
     <p class="nav-label">Workspace</p>
     <nav class="nav" aria-label="Navigazione principale">
       <button class="active" data-view="home"><span class="nav-icon">⌂</span>Panoramica</button>
-      <button data-view="scores"><span class="nav-icon">♬</span>I miei spartiti</button>
-      <button data-view="learn"><span class="nav-icon">▤</span>Impara a suonarlo</button>
-      <button data-view="atlas"><span class="nav-icon">♮</span>Atlante musicale</button>
+      <button data-view="scores"><span class="nav-icon">♬</span>Spartiti</button>
+      <button data-view="learn"><span class="nav-icon">▤</span>Impara</button>
+      <button data-view="atlas"><span class="nav-icon">♮</span>Atlante</button>
     </nav>
     <div class="sidebar-foot">La musica si impara con pazienza: una nota alla volta.</div>
   </aside>
   <main>
     <section class="view active" id="home">
-      <div class="eyebrow">Benvenuta nel tuo spazio musicale</div>
-      <h1>La musica, <em>nota</em> dopo nota.</h1>
-      <p class="lead">Carica uno spartito in PDF, immagine o MusicXML, analizza pentagrammi e note riconosciute, correggi eventuali incertezze e studialo direttamente sulla tastiera virtuale con pianoforte campionato.</p>
-      <div class="grid">
-        <article class="card upload-card">
-          <div><div class="eyebrow">Comincia da qui</div><h2>Apri uno spartito</h2><p>Puoi scegliere un PDF musicale, una scansione, una fotografia dello spartito oppure un file MusicXML.</p></div>
-          <div class="dropzone" id="dropzone">
-            <div class="upload-symbol">↑</div>
-            <strong>Trascina qui il tuo spartito</strong>
-            <small>MIDI (.mid / .midi), PDF, PNG, JPG, WEBP o MusicXML (.xml / .musicxml)</small>
-            <button class="btn" id="chooseFile" type="button">Scegli un file</button>
-            <input id="fileInput" type="file" accept=".mid,.midi,.pdf,.xml,.musicxml,image/png,image/jpeg,image/webp">
-          </div>
-          <div class="file-info" id="fileInfo" aria-live="polite"></div>
-        </article>
-        <article class="card quick-card">
-          <div><span class="status"><span class="dot"></span>Analisi spartito e studio attivi</span><div class="mini-note">Dallo spartito caricato, con il nome sopra ogni nota, fino al tasto esatto sul pianoforte.</div></div>
-          <div><h2>Percorso completo</h2><p>Caricando un file si apre l'area <strong>I miei spartiti</strong> con rilevamento ottico di pentagrammi, stanghette e note, archivio brani in locale, esportazione MusicXML e studio interattivo in <strong>Impara a suonarlo</strong>.</p></div>
-        </article>
+      <div class="home-kicker">N. 01 — Panoramica</div>
+      <h1>Lo spartito,<br><em>letto con calma.</em></h1>
+      <p class="home-lead">Carica un brano: il nome di ogni nota compare sopra la nota stessa.</p>
+      <button class="home-upload" id="dropzone" type="button" aria-label="Apri uno spartito">
+        <span class="home-upload-main"><span class="home-upload-plus">+</span><span class="home-upload-title">Apri uno spartito</span><span class="home-upload-formats">PDF · foto · MIDI ›</span></span>
+        <span class="home-drop-hint" id="chooseFile">Tocca per scegliere un file, oppure trascinalo qui · anche MusicXML</span>
+      </button>
+      <input id="fileInput" type="file" accept=".mid,.midi,.pdf,.xml,.musicxml,image/png,image/jpeg,image/webp">
+      <div class="file-info" id="fileInfo" aria-live="polite"></div>
+      <div class="home-staff" aria-hidden="true">
+        <span class="home-staff-label">Sopra ogni nota</span>
+        <svg viewBox="0 0 700 120" role="img" aria-label="Esempio: Do3, Sol3, Do4 e Mi4 scritti sopra le note">
+          <g stroke="#40352d" stroke-width="1.4"><line x1="0" y1="62" x2="700" y2="62"/><line x1="0" y1="74" x2="700" y2="74"/><line x1="0" y1="86" x2="700" y2="86"/><line x1="0" y1="98" x2="700" y2="98"/><line x1="0" y1="110" x2="700" y2="110"/></g>
+          <g font-family="Inter,sans-serif" font-size="17" font-weight="650" fill="#96543d"><text x="238" y="34">Do3</text><text x="388" y="26">Sol3</text><text x="528" y="18">Do4</text><text x="638" y="14">Mi4</text></g>
+          <g fill="#2e2620"><ellipse cx="258" cy="104" rx="15" ry="10" transform="rotate(-14 258 104)"/><ellipse cx="408" cy="92" rx="15" ry="10" transform="rotate(-14 408 92)"/><ellipse cx="548" cy="80" rx="15" ry="10" transform="rotate(-14 548 80)"/><ellipse cx="658" cy="68" rx="15" ry="10" transform="rotate(-14 658 68)"/></g>
+          <g stroke="#2e2620" stroke-width="2"><line x1="272" y1="104" x2="272" y2="46"/><line x1="422" y1="92" x2="422" y2="38"/><line x1="562" y1="80" x2="562" y2="30"/><line x1="672" y1="68" x2="672" y2="26"/></g>
+        </svg>
       </div>
-      <div class="section-head"><h2>Dentro Piano Studio</h2><span>Architettura completa</span></div>
-      <div class="feature-grid">
-        <article class="feature"><div class="feature-icon">♩</div><h3>Analisi OMR &amp; MusicXML</h3><p>Rilevamento delle righe del pentagramma, delle stanghette di battuta e delle teste delle note con segnalazione delle incertezze.</p></article>
-        <article class="feature"><div class="feature-icon">♫</div><h3>Confronto e archivio brani</h3><p>Spartito originale cliccabile con il nome sopra ogni nota, salvataggio e sincronizzazione dei brani.</p></article>
-        <article class="feature"><div class="feature-icon">♧</div><h3>Impara a suonarlo</h3><p>Studio completo o per battute, mani separate (DX/SX), velocità regolabile, ripetizione e tastiera virtuale.</p></article>
+      <div class="home-section-label">Archivio e studio</div>
+      <div class="home-rows">
+        <button class="home-row" type="button" data-home-go="scores"><span class="home-row-num">01</span><span class="home-row-title">I miei spartiti</span><span class="home-row-meta" id="homeLastScore">il tuo archivio</span><span class="home-row-arrow">›</span></button>
+        <button class="home-row" type="button" data-home-go="learn"><span class="home-row-num">02</span><span class="home-row-title">Impara a suonarlo</span><span class="home-row-meta">mano destra e sinistra</span><span class="home-row-arrow">›</span></button>
+        <button class="home-row" type="button" data-home-go="atlas"><span class="home-row-num">03</span><span class="home-row-title">Atlante musicale</span><span class="home-row-meta">chiavi, figure, pause</span><span class="home-row-arrow">›</span></button>
+        <button class="home-row" type="button" data-home-go="pianola"><span class="home-row-num">04</span><span class="home-row-title">La mia pianola</span><span class="home-row-meta" id="homeKeysMeta">61 tasti</span><span class="home-row-arrow">›</span></button>
       </div>
+      <div class="home-keys" aria-hidden="true"><i style="left:24px"></i><i style="left:58px"></i><i style="left:126px"></i><i style="left:160px"></i><i style="left:194px"></i><i style="left:262px"></i><i style="left:296px"></i><i style="left:364px"></i><i style="left:398px"></i><i style="left:432px"></i><i style="left:500px"></i><i style="left:534px"></i><i style="left:602px"></i><i style="left:636px"></i></div>
+      <div class="home-foot"><span id="homeSyncMeta">Archivio locale</span><span>Offline pronto</span></div>
     </section>
 
     <section class="view" id="scores">
@@ -603,6 +647,21 @@ function switchView(viewId) {
 document.querySelectorAll('[data-view]').forEach(button => {
   button.addEventListener('click', () => switchView(button.dataset.view));
 });
+document.querySelectorAll('[data-home-go]').forEach(button => {
+  button.addEventListener('click', () => {
+    const go = button.dataset.homeGo;
+    switchView(go === 'pianola' ? 'learn' : go);
+    if (go === 'pianola') setTimeout(() => document.getElementById('keyboardKeysSelect')?.focus(), 60);
+  });
+});
+function updateHomeMeta() {
+  const keys = [49,61,76,88].includes(Number(localStorage.getItem('piano_studio_keyboard_keys'))) ? Number(localStorage.getItem('piano_studio_keyboard_keys')) : 61;
+  const km = document.getElementById('homeKeysMeta'); if (km) km.textContent = keys + ' tasti';
+  let last=''; try { last = savedLibrary[0]?.title || ''; } catch (_) {}
+  const lm = document.getElementById('homeLastScore'); if (lm) lm.textContent = last ? (last + ' · continua') : 'il tuo archivio';
+}
+document.getElementById('keyboardKeysSelect')?.addEventListener('change', () => setTimeout(updateHomeMeta, 0));
+updateHomeMeta();
 
 // =========================================================================
 // Teoria musicale e mappatura esatta MIDI <-> Notazione italiana
@@ -3644,7 +3703,7 @@ const vaultModal = document.getElementById('vaultModal'), vaultEmailInput = docu
 document.body.appendChild(vaultModal);
 const pendingKey = 'piano_studio_sync_pending_v1';
 const sessionKey = 'piano_studio_session_v1';
-function updateSyncStatus(msg) { if (syncStatusLabel) syncStatusLabel.textContent = '· ' + msg; }
+function updateSyncStatus(msg) { if (syncStatusLabel) syncStatusLabel.textContent = '· ' + msg; const h=document.getElementById('homeSyncMeta'); if(h) h.textContent=msg; if(typeof updateHomeMeta==='function') updateHomeMeta(); }
 function onlineStatus() {
   if (!navigator.onLine) updateSyncStatus(localStorage.getItem(pendingKey) ? 'Offline · modifiche in attesa' : 'Offline · dati sul dispositivo');
   else if (syncUser) updateSyncStatus(localStorage.getItem(pendingKey) ? 'Sincronizzazione…' : 'Sincronizzato');
@@ -3656,7 +3715,7 @@ function applyVaultUIState() {
   vaultStatusDot.classList.toggle('locked', !syncUser);
   vaultStatusLabel.textContent = syncUser ? ('Accesso attivo: ' + syncUser.email) : 'Archivio locale';
   openVaultBtn.style.display = syncUser ? 'none' : 'inline-flex';
-  if (headerAuthBtn) { headerAuthBtn.textContent = syncUser ? '✓ Account' : '🔒 Accedi / Registrati'; headerAuthBtn.setAttribute('aria-label', syncUser ? ('Account attivo: ' + syncUser.email) : 'Accedi o registrati per sincronizzare'); }
+  if (headerAuthBtn) { headerAuthBtn.textContent = syncUser ? '✓ Account' : 'Accedi'; headerAuthBtn.setAttribute('aria-label', syncUser ? ('Account attivo: ' + syncUser.email) : 'Accedi o registrati per sincronizzare'); }
   lockVaultBtn.style.display = syncUser ? 'inline-flex' : 'none';
   syncNowBtn.disabled = !syncUser;
   onlineStatus();
