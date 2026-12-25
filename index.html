@@ -63,6 +63,10 @@ h1{font-family:Georgia,serif;font-size:clamp(30px,7.5vw,54px);font-weight:400;le
 .btn.secondary{background:#eee5d9;color:var(--ink)}
 .btn.secondary:hover{background:#e5d8c8}
 .btn.small{padding:7px 11px;font-size:12px;border-radius:9px}
+#learn .btn{padding:7px 10px;font-size:12px;border-radius:9px}
+#learn .btn.small{padding:6px 9px;font-size:11.5px;border-radius:8px}
+#learn .toolbar-group{gap:6px}
+#learn .studio-toolbar{gap:8px;margin-bottom:12px}
 input[type=file]{display:none}
 .file-info{margin-top:12px;font-size:12px;color:var(--sage);min-height:18px}
 .quick-card{display:flex;flex-direction:column;justify-content:space-between;background:#eee8dc}
@@ -185,9 +189,8 @@ input[type=file]{display:none}
 .sheet-page-dot{width:7px;height:7px;border-radius:50%;border:0;padding:0;background:#d9c8b6;cursor:pointer}
 .sheet-page-dot.active{background:var(--terra)}
 .sheet-per-row{display:inline-flex;gap:6px;align-items:center}
-.sheet-per-row .lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:2px}
-.sheet-chip{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:#fffdf8;color:var(--ink);font:inherit;font-size:13px;cursor:pointer;padding:0}
-.sheet-chip.active{background:var(--terra);border-color:var(--terra);color:#fff;font-weight:700}
+.sheet-per-row{font-size:13px;color:var(--muted)}
+.sheet-per-row-input{width:52px;height:34px;border:1px solid var(--line);border-radius:8px;background:#fffdf8;color:var(--ink);font:inherit;text-align:center;padding:0 4px}
 html,body,button,a,input,select,textarea,label{touch-action:manipulation}
 #printableSheetRows{touch-action:pan-y}
 
@@ -524,7 +527,6 @@ html,body,button,a,input,select,textarea,label{touch-action:manipulation}
 
           <div class="omr-grid">
             <div>
-              <div class="eyebrow" style="margin-bottom:8px">Spartito · nome sopra ogni nota</div>
               <div class="canvas-stage">
                 <canvas id="scoreCanvas"></canvas>
               </div>
@@ -594,20 +596,7 @@ html,body,button,a,input,select,textarea,label{touch-action:manipulation}
                 </label>
                 <input type="checkbox" id="sheetShowLyrics" checked hidden>
                 <input type="checkbox" id="sheetGrandStaff" checked hidden>
-                <span class="sheet-per-row" role="group" aria-label="Note per riga"><span class="lbl">Note per riga</span>
-                  <button class="sheet-chip" type="button" data-per-row="4">4</button>
-                  <button class="sheet-chip active" type="button" data-per-row="6">6</button>
-                  <button class="sheet-chip" type="button" data-per-row="8">8</button>
-                  <button class="sheet-chip" type="button" data-per-row="10">10</button>
-                </span>
-                <label class="selected-meta" hidden>
-                  <select id="sheetEventsPerRow" class="styled-select" aria-label="Note per riga">
-                    <option value="4">4 / riga</option>
-                    <option value="6" selected>6 / riga</option>
-                    <option value="8">8 / riga</option>
-                    <option value="10">10 / riga</option>
-                  </select>
-                </label>
+                <label class="sheet-per-row"><input id="sheetEventsPerRow" class="sheet-per-row-input" type="number" inputmode="numeric" min="2" max="20" step="1" value="6" aria-label="Note per riga"> <span>note per riga</span></label>
                 <button class="btn small" id="pdfBoxDownloadBtn" type="button">↓ PDF</button>
               </div>
             </div>
@@ -627,7 +616,6 @@ html,body,button,a,input,select,textarea,label{touch-action:manipulation}
     <section class="view" id="atlas">
       <div class="eyebrow">Il nostro riferimento musicale</div>
       <h1>Atlante musicale</h1>
-      <p class="lead">Un repertorio interattivo per collegare la posizione dei simboli sul pentagramma al loro suono e significato musicale. Clicca sulle note o sulle figure per ascoltarle.</p>
       <div class="grid">
         <article class="card">
           <h2>Posizione delle note</h2>
@@ -666,7 +654,6 @@ html,body,button,a,input,select,textarea,label{touch-action:manipulation}
     <section class="view" id="learn">
       <div class="eyebrow">Allenati con calma</div>
       <h1>Impara a suonarlo</h1>
-      <p class="lead">Clicca su una nota del pentagramma, su un tasto della tastiera (o usa i tasti A–K del computer) oppure segui la sequenza del tuo spartito passo dopo passo.</p>
 
       <div class="card">
         <div class="studio-toolbar">
@@ -3185,7 +3172,8 @@ function renderPrintableNoteSheet(full = false) {
     return;
   }
 
-  const perRow = Math.max(4, Number(sheetEventsPerRowEl.value) || 6);
+  const perRow = Math.min(20, Math.max(2, Math.round(Number(sheetEventsPerRowEl.value) || 6)));
+  if (document.activeElement !== sheetEventsPerRowEl) sheetEventsPerRowEl.value = perRow;
   const showOctave = sheetShowOctaveEl.checked;
   const showLyrics = sheetShowLyricsEl ? sheetShowLyricsEl.checked : true;
   const grandStaff = sheetGrandStaffEl.checked;
@@ -3240,8 +3228,6 @@ function renderPrintableNoteSheet(full = false) {
       }
     }
   }
-  document.querySelectorAll('.sheet-chip[data-per-row]').forEach(c =>
-    c.classList.toggle('active', Number(c.dataset.perRow) === perRow));
 }
 
 async function renderSvgRowToCanvasImage(svgEl, scale = 1.6) {
@@ -3369,7 +3355,7 @@ async function downloadNoteSheetPdf() {
     }
     const safe = (currentScoreState.title || 'spartito').toLowerCase().replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'spartito';
     doc.save(`${safe}-originale-nomi-sopra-note.pdf`);
-    omrStatusText.textContent = 'PDF scaricato: nomi grandi sopra le note.';
+    omrStatusText.textContent = '';
     return;
   }
   renderPrintableNoteSheet(true);
@@ -3454,7 +3440,7 @@ async function downloadNoteSheetPdf() {
       const blobUrl = URL.createObjectURL(blob);
       window.open(blobUrl, '_blank');
     }
-    omrStatusText.textContent = `PDF scaricato/generato senza stampa automatica: ${outName}`;
+    omrStatusText.textContent = '';
     renderPrintableNoteSheet();
   } catch (err) {
     console.error(err);
@@ -3482,12 +3468,12 @@ document.getElementById('pdfBoxDownloadBtn').addEventListener('click', downloadN
 sheetShowOctaveEl.addEventListener('change', renderPrintableNoteSheet);
 if (sheetShowLyricsEl) sheetShowLyricsEl.addEventListener('change', renderPrintableNoteSheet);
 sheetGrandStaffEl.addEventListener('change', renderPrintableNoteSheet);
-sheetEventsPerRowEl.addEventListener('change', () => { sheetPage = 0; renderPrintableNoteSheet(); });
-document.querySelectorAll('.sheet-chip[data-per-row]').forEach(c => c.addEventListener('click', () => {
-  sheetEventsPerRowEl.value = c.dataset.perRow;
+sheetEventsPerRowEl.addEventListener('input', () => { sheetPage = 0; renderPrintableNoteSheet(); });
+sheetEventsPerRowEl.addEventListener('change', () => {
+  sheetEventsPerRowEl.value = Math.min(20, Math.max(2, Math.round(Number(sheetEventsPerRowEl.value) || 6)));
   sheetPage = 0;
   renderPrintableNoteSheet();
-}));
+});
 document.getElementById('sheetPagePrev').addEventListener('click', () => { if (sheetPage > 0) { sheetPage--; renderPrintableNoteSheet(); } });
 document.getElementById('sheetPageNext').addEventListener('click', () => { sheetPage++; renderPrintableNoteSheet(); });
 let sheetTouchX = null, sheetTouchY = null;
