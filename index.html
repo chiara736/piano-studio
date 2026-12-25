@@ -248,14 +248,14 @@ input[type=file]{display:none}
           <div class="file-info" id="fileInfo" aria-live="polite"></div>
         </article>
         <article class="card quick-card">
-          <div><span class="status"><span class="dot"></span>Analisi spartito e studio attivi</span><div class="mini-note">Dallo spartito caricato alla trascrizione in italiano, fino al tasto esatto sul pianoforte.</div></div>
+          <div><span class="status"><span class="dot"></span>Analisi spartito e studio attivi</span><div class="mini-note">Dallo spartito caricato, con il nome sopra ogni nota, fino al tasto esatto sul pianoforte.</div></div>
           <div><h2>Percorso completo</h2><p>Caricando un file si apre l'area <strong>I miei spartiti</strong> con rilevamento ottico di pentagrammi, stanghette e note, archivio brani in locale, esportazione MusicXML e studio interattivo in <strong>Impara a suonarlo</strong>.</p></div>
         </article>
       </div>
       <div class="section-head"><h2>Dentro Piano Studio</h2><span>Architettura completa</span></div>
       <div class="feature-grid">
         <article class="feature"><div class="feature-icon">♩</div><h3>Analisi OMR &amp; MusicXML</h3><p>Rilevamento delle righe del pentagramma, delle stanghette di battuta e delle teste delle note con segnalazione delle incertezze.</p></article>
-        <article class="feature"><div class="feature-icon">♫</div><h3>Confronto e archivio brani</h3><p>Spartito originale cliccabile e trascrizione italiana affiancati, con salvataggio automatico dei brani nel browser.</p></article>
+        <article class="feature"><div class="feature-icon">♫</div><h3>Confronto e archivio brani</h3><p>Spartito originale cliccabile con il nome sopra ogni nota, salvataggio e sincronizzazione dei brani.</p></article>
         <article class="feature"><div class="feature-icon">♧</div><h3>Impara a suonarlo</h3><p>Studio completo o per battute, mani separate (DX/SX), velocità regolabile, ripetizione e tastiera virtuale.</p></article>
       </div>
     </section>
@@ -263,13 +263,13 @@ input[type=file]{display:none}
     <section class="view" id="scores">
       <div class="workspace-head">
         <div>
-          <div class="eyebrow">Analisi, confronto e trascrizione</div>
+          <div class="eyebrow">Analisi e nomi sulle note</div>
           <h1>I miei spartiti</h1>
         </div>
         <div class="toolbar-group">
           <button class="btn secondary" id="addScore" type="button">＋ Carica file</button>
           <button class="btn secondary" id="newBlankScoreBtn" type="button">✎ Nuovo spartito vuoto</button>
-          <button class="btn secondary" id="exportNoteSheetPdfBtn" type="button" disabled>↓ PDF + Nomi note</button>
+          <button class="btn secondary" id="exportNoteSheetPdfBtn" type="button" disabled>↓ PDF originale + nomi</button>
           <button class="btn" id="sendToLearnBtn" type="button" disabled>▤ Apri in Impara a suonarlo</button>
         </div>
       </div>
@@ -278,11 +278,11 @@ input[type=file]{display:none}
       <div class="vault-bar" id="vaultBar">
         <div class="vault-badge">
           <span class="vault-dot locked" id="vaultStatusDot"></span>
-          <span id="vaultStatusLabel">Archivio locale · accesso da configurare</span>
+          <span id="vaultStatusLabel">Archivio locale</span>
           <span class="selected-meta" id="syncStatusLabel">· Sincronizzazione in attesa</span>
         </div>
         <div class="toolbar-group">
-          <button class="btn small" id="openVaultBtn" type="button">🔒 Accedi (chiara@taccuino.it)</button>
+          <button class="btn small" id="openVaultBtn" type="button">🔒 Accedi</button>
           <button class="btn secondary small" id="syncNowBtn" type="button" disabled>↻ Sincronizza ora</button>
           <button class="btn secondary small" id="lockVaultBtn" type="button" style="display:none">Blocca</button>
         </div>
@@ -292,7 +292,7 @@ input[type=file]{display:none}
         <div class="vault-modal">
           <div class="eyebrow">Database personale collegato</div>
           <h3 id="vaultModalTitle">Accesso Piano Studio</h3>
-          <p style="font-size:12px;color:var(--muted);margin-bottom:14px">Inserisci le credenziali per sbloccare l'archivio e sincronizzare gli spartiti tra PC e iPhone.</p>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:14px">Accedi per sincronizzare spartiti e impostazioni tra telefono e PC. Prima volta: crea account con il codice invito.</p>
           <div class="vault-field">
             <label for="vaultEmailInput">Email</label>
             <input id="vaultEmailInput" type="email" autocomplete="username" placeholder="La tua email">
@@ -300,6 +300,10 @@ input[type=file]{display:none}
           <div class="vault-field">
             <label for="vaultPassInput">Password</label>
             <input id="vaultPassInput" type="password" autocomplete="current-password" placeholder="Password">
+          </div>
+          <div class="vault-field">
+            <label for="vaultInviteInput">Codice invito (solo prima registrazione)</label>
+            <input id="vaultInviteInput" type="text" autocomplete="off" placeholder="Solo per creare l'account">
           </div>
           <div class="vault-error" id="vaultErrorMsg" aria-live="polite"></div>
           <div class="toolbar-group" style="justify-content:flex-end">
@@ -357,7 +361,7 @@ input[type=file]{display:none}
 
           <div class="omr-grid">
             <div>
-              <div class="eyebrow" style="margin-bottom:8px">1. Spartito originale (clicca su una nota evidenziata per ispezionarla)</div>
+              <div class="eyebrow" style="margin-bottom:8px">Spartito originale · nome sopra ogni nota (tocca una nota per correggerla)</div>
               <div class="canvas-stage">
                 <canvas id="scoreCanvas"></canvas>
               </div>
@@ -365,8 +369,8 @@ input[type=file]{display:none}
             </div>
 
             <div>
-              <div class="eyebrow" style="margin-bottom:8px">2. Trascrizione digitale in notazione italiana</div>
-              <div class="transcription-list" id="transcriptionList"></div>
+              <div class="eyebrow" style="margin-bottom:8px">Correggi una nota</div>
+              <p class="selected-meta" style="margin:0 0 10px">Tocca una nota sullo spartito originale: il suo nome è scritto sopra la nota. Qui puoi correggerlo se il riconoscimento ha sbagliato.</p>
 
               <div class="editor-drawer" id="noteEditorDrawer" style="display:none">
                 <div class="selected-meta"><strong id="editorTitle">Modifica elemento selezionato</strong></div>
@@ -423,7 +427,7 @@ input[type=file]{display:none}
           <div class="pdf-sheet-box" id="printableSheetBox">
             <div class="pdf-sheet-head">
               <div>
-                <h3 style="font-family:Georgia,serif;font-weight:400;font-size:19px;margin:0">Spartito stampabile con nomi note sotto (Do, Re, Mi...)</h3>
+                <h3 style="font-family:Georgia,serif;font-weight:400;font-size:19px;margin:0">Stampa / PDF · spartito originale con nomi sopra le note</h3>
                 <div class="selected-meta" id="printableSheetMeta">Anteprima pronta per il PDF</div>
               </div>
               <div class="toolbar-group">
@@ -449,15 +453,15 @@ input[type=file]{display:none}
                     <option value="30">30</option>
                   </select>
                 </label>
-                <button class="btn small" id="pdfBoxDownloadBtn" type="button">↓ Scarica PDF</button>
-                <button class="btn secondary small" id="pdfBoxPrintBtn" type="button">🖨 Stampa A4</button>
+                <button class="btn small" id="pdfBoxDownloadBtn" type="button">↓ PDF originale</button>
+                <button class="btn secondary small" id="pdfBoxPrintBtn" type="button">🖨 Stampa originale A4</button>
               </div>
             </div>
             <div id="printableSheetRows" class="pdf-rows-container"></div>
           </div>
         </div>
 
-        <div class="notice"><strong>Trasparenza sul riconoscimento OMR:</strong> l'analisi ottica nel browser individua le righe dei pentagrammi, le stanghette di battuta e le teste delle note. Quando una figura è ambigua (teste vuote, accordi densi, alterazioni locali o posizioni intermedie), l'applicazione la contrassegna con <em>?</em> come incerta: puoi verificarla direttamente sullo spartito a sinistra e confermarla con un clic.</div>
+        <div class="notice"><strong>Trasparenza sul riconoscimento OMR:</strong> l'analisi ottica nel browser individua le righe dei pentagrammi, le stanghette di battuta e le teste delle note. Quando una figura è ambigua (teste vuote, accordi densi, alterazioni locali o posizioni intermedie), l'applicazione la contrassegna con <em>?</em> come incerta: puoi verificarla direttamente sullo spartito e confermarla con un clic.</div>
       </div>
     </section>
 
@@ -555,7 +559,15 @@ input[type=file]{display:none}
             <span class="selected-note" id="selectedNoteName">Do4</span>
             <span class="selected-meta" id="selectedNoteMeta">Chiave di violino · Do centrale · MIDI 60</span>
           </div>
-          <div class="selected-meta" id="selectedRangeHint">Tastiera PC: A S D F G H J K (Do4 – Do5) · Tastiera virtuale: Do2 – Do7 · 61 tasti come Yamaha YPT-260</div>
+          <label class="selected-meta">Tasti pianola
+            <select id="keyboardKeysSelect" class="styled-select" aria-label="Quanti tasti ha la tua pianola">
+              <option value="49">49 tasti</option>
+              <option value="61" selected>61 tasti (Yamaha YPT-260)</option>
+              <option value="76">76 tasti</option>
+              <option value="88">88 tasti</option>
+            </select>
+          </label>
+          <div class="selected-meta" id="selectedRangeHint"></div>
         </div>
 
         <div class="staff-stage">
@@ -563,8 +575,8 @@ input[type=file]{display:none}
         </div>
 
         <div class="keyboard-wrap">
-          <div class="keyboard" id="keyboard" role="group" aria-label="Tastiera virtuale 61 tasti da Do2 a Do7"></div>
-          <div class="key-caption">Tastiera virtuale 61 tasti (Do2 – Do7, come Yamaha YPT-260) · Corrispondenza esatta tra pentagramma, nome italiano con ottava, tasto e pianoforte campionato</div>
+          <div class="keyboard" id="keyboard" role="group" aria-label="Tastiera virtuale"></div>
+          <div class="key-caption" id="keyCaption"></div>
         </div>
       </div>
     </section>
@@ -835,12 +847,24 @@ const interactiveStaffSvg = document.getElementById('interactiveStaffSvg');
 const selectedNoteNameEl = document.getElementById('selectedNoteName');
 const selectedNoteMetaEl = document.getElementById('selectedNoteMeta');
 const keyboardEl = document.getElementById('keyboard');
-const MIN_MIDI = 36;
-const MAX_MIDI = 96; // 61 tasti: Do2-Do7
+const KEYBOARD_RANGES = { 49: [36, 84], 61: [36, 96], 76: [28, 103], 88: [21, 108] };
+let keyboardKeys = [49, 61, 76, 88].includes(Number(localStorage.getItem('piano_studio_keyboard_keys'))) ? Number(localStorage.getItem('piano_studio_keyboard_keys')) : 61;
+let MIN_MIDI = KEYBOARD_RANGES[keyboardKeys][0];
+let MAX_MIDI = KEYBOARD_RANGES[keyboardKeys][1];
 const keyElementsByMidi = new Map();
 
 function buildKeyboard() {
+  [MIN_MIDI, MAX_MIDI] = KEYBOARD_RANGES[keyboardKeys];
   keyboardEl.innerHTML = '';
+  keyElementsByMidi.clear();
+  const sel = document.getElementById('keyboardKeysSelect');
+  if (sel) sel.value = String(keyboardKeys);
+  const rangeTxt = `${noteFromMidi(MIN_MIDI).fullName} – ${noteFromMidi(MAX_MIDI).fullName}`;
+  keyboardEl.setAttribute('aria-label', `Tastiera virtuale ${keyboardKeys} tasti da ${rangeTxt}`);
+  const cap = document.getElementById('keyCaption');
+  if (cap) cap.textContent = `Tastiera virtuale ${keyboardKeys} tasti (${rangeTxt}) · impostazione salvata`;
+  const hint = document.getElementById('selectedRangeHint');
+  if (hint) hint.textContent = `Tastiera PC: A S D F G H J K (Do4 – Do5) · Virtuale: ${rangeTxt} · ${keyboardKeys} tasti`;
   for (let midi = MIN_MIDI; midi <= MAX_MIDI; midi++) {
     const info = noteFromMidi(midi);
     const btn = document.createElement('button');
@@ -856,6 +880,13 @@ function buildKeyboard() {
   }
 }
 
+document.getElementById('keyboardKeysSelect')?.addEventListener('change', e => {
+  keyboardKeys = Number(e.target.value);
+  localStorage.setItem('piano_studio_keyboard_keys', String(keyboardKeys));
+  buildKeyboard();
+  updateSelectionUI('tastiera');
+  if (typeof queueSync === 'function') queueSync();
+});
 const PC_KEY_TO_MIDI = {
   a: 60, w: 61, s: 62, e: 63, d: 64, f: 65, t: 66,
   g: 67, y: 68, h: 69, u: 70, j: 71, k: 72
@@ -1217,7 +1248,6 @@ const scoreCtx = scoreCanvas.getContext('2d', { willReadFrequently: true });
 const loadedFileNameEl = document.getElementById('loadedFileName');
 const loadedFileMetaEl = document.getElementById('loadedFileMeta');
 const omrStatusText = document.getElementById('omrStatusText');
-const transcriptionList = document.getElementById('transcriptionList');
 const musicXmlOutput = document.getElementById('musicXmlOutput');
 const sendToLearnBtn = document.getElementById('sendToLearnBtn');
 const exportNoteSheetPdfBtn = document.getElementById('exportNoteSheetPdfBtn');
@@ -2272,9 +2302,9 @@ function runClientSideOmrOnCanvas() {
   refreshTranscriptionUI();
 
   if (!staves.length) {
-    omrStatusText.textContent = 'Nessun pentagramma nitido rilevato automaticamente. Prova a regolare il contrasto o aggiungi manualmente le note a destra.';
+    omrStatusText.textContent = 'Nessun pentagramma nitido rilevato automaticamente. Prova a regolare il contrasto o aggiungi manualmente le note.';
   } else {
-    omrStatusText.textContent = `Analisi completata: ${staves.length} pentagrammi e ${detectedNotes.length} note estratte. Clicca su una nota sullo spartito o a destra per ascoltarla.`;
+    omrStatusText.textContent = `Analisi completata: ${staves.length} pentagrammi e ${detectedNotes.length} note estratte. Tocca una nota sullo spartito per ascoltarla o correggerla.`;
   }
 }
 
@@ -2295,19 +2325,48 @@ function drawOmrOverlayOnCanvas() {
     );
   });
 
-  currentScoreState.notes.forEach(n => {
-    if (typeof n.x !== 'number' || typeof n.y !== 'number') return;
-    const isSelected = n.id === currentScoreState.editingId;
-    scoreCtx.beginPath();
-    scoreCtx.arc(n.x, n.y, isSelected ? 10 : 7, 0, Math.PI * 2);
-    scoreCtx.fillStyle = isSelected
-      ? 'rgba(185, 111, 82, 0.65)'
-      : (n.uncertain ? 'rgba(179, 123, 63, 0.32)' : 'rgba(185, 111, 82, 0.30)');
-    scoreCtx.fill();
-    scoreCtx.lineWidth = isSelected ? 2.2 : 1.4;
-    scoreCtx.strokeStyle = isSelected ? '#7a3e28' : (n.uncertain ? '#b37b3f' : '#96543d');
-    scoreCtx.stroke();
-  });
+  const placedLabels = [];
+  const fontPx = Math.max(11, Math.min(19, Math.round(scoreCanvas.width / 58)));
+  scoreCtx.font = `700 ${fontPx}px Inter, system-ui, sans-serif`;
+  scoreCtx.textAlign = 'center';
+  scoreCtx.textBaseline = 'middle';
+  [...currentScoreState.notes]
+    .filter(n => typeof n.x === 'number' && typeof n.y === 'number')
+    .sort((a, b) => a.x - b.x || a.y - b.y)
+    .forEach(n => {
+      const isSelected = n.id === currentScoreState.editingId;
+      scoreCtx.beginPath();
+      scoreCtx.arc(n.x, n.y, isSelected ? 10 : 7, 0, Math.PI * 2);
+      scoreCtx.fillStyle = isSelected ? 'rgba(185,111,82,0.65)' : (n.uncertain ? 'rgba(179,123,63,0.32)' : 'rgba(185,111,82,0.30)');
+      scoreCtx.fill();
+      scoreCtx.lineWidth = isSelected ? 2.2 : 1.4;
+      scoreCtx.strokeStyle = isSelected ? '#7a3e28' : (n.uncertain ? '#b37b3f' : '#96543d');
+      scoreCtx.stroke();
+      // Nome corretto SOPRA la nota, allineato alla sua testa
+      const label = (n.uncertain ? '?' : '') + formatItalianNote(n.noteName, n.alter, n.octave);
+      const w = scoreCtx.measureText(label).width + 10;
+      const h = fontPx + 7;
+      let ly = n.y - 16 - h / 2;
+      // evita sovrapposizioni con etichette vicine salendo di livello
+      for (let guard = 0; guard < 6; guard++) {
+        const clash = placedLabels.some(q => Math.abs(q.x - n.x) < (q.w + w) / 2 && Math.abs(q.y - ly) < h + 2);
+        if (!clash) break;
+        ly -= h + 3;
+      }
+      ly = Math.max(h / 2 + 2, ly);
+      const lx = Math.max(w / 2 + 2, Math.min(scoreCanvas.width - w / 2 - 2, n.x));
+      placedLabels.push({ x: lx, y: ly, w });
+      scoreCtx.beginPath();
+      if (scoreCtx.roundRect) scoreCtx.roundRect(lx - w / 2, ly - h / 2, w, h, h / 2);
+      else scoreCtx.rect(lx - w / 2, ly - h / 2, w, h);
+      scoreCtx.fillStyle = isSelected ? '#96543d' : 'rgba(255,253,248,0.94)';
+      scoreCtx.fill();
+      scoreCtx.lineWidth = 1.1;
+      scoreCtx.strokeStyle = n.uncertain ? '#b37b3f' : '#c98a6b';
+      scoreCtx.stroke();
+      scoreCtx.fillStyle = isSelected ? '#fff8ef' : '#7a3e28';
+      scoreCtx.fillText(label, lx, ly + 0.5);
+    });
   scoreCtx.restore();
 }
 
@@ -2831,6 +2890,13 @@ function buildPrintableRowSvg(rowEvents, opts) {
         svg.appendChild(createSvgElement('line', {
           x1: stemX, y1: ny, x2: stemX, y2: stemY2, stroke: useBass ? '#47543a' : '#111111', 'stroke-width': 1.1
         }));
+        const nameEl = createSvgElement('text', {
+          x: nx, y: ny - 10, 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': '700',
+          fill: useBass ? '#47543a' : '#7a3e28', 'font-family': "Inter, system-ui, sans-serif",
+          stroke: '#ffffff', 'stroke-width': 2.4, 'paint-order': 'stroke'
+        });
+        nameEl.textContent = formatItalianNote(n.noteName, n.alter, n.octave, showOctave);
+        svg.appendChild(nameEl);
       });
     };
 
@@ -2839,56 +2905,6 @@ function buildPrintableRowSvg(rowEvents, opts) {
       drawHeadsGroup(sxNotes, true);
     } else {
       drawHeadsGroup(sxNotes, false);
-    }
-
-    // Nomi note Mano Destra subito sotto il rigo di violino
-    if (dxNotes.length) {
-      [...dxNotes].reverse().forEach((n, lIdx) => {
-        const labelStr = formatItalianNote(n.noteName, n.alter, n.octave, showOctave);
-        const tEl = createSvgElement('text', {
-          x: cx,
-          y: dxLabelsY + lIdx * labelLineH,
-          'text-anchor': 'middle',
-          'font-size': noteFontSize,
-          'font-weight': '700',
-          fill: '#7a3e28',
-          'font-family': "Inter, system-ui, -apple-system, sans-serif"
-        });
-        tEl.textContent = labelStr;
-        svg.appendChild(tEl);
-      });
-    } else {
-      const emptyEl = createSvgElement('text', {
-        x: cx, y: dxLabelsY, 'text-anchor': 'middle', 'font-size': 10.5, fill: '#999999', 'font-family': 'sans-serif'
-      });
-      emptyEl.textContent = '—';
-      svg.appendChild(emptyEl);
-    }
-
-    // Nomi note Mano Sinistra subito sotto il rigo di basso
-    if (grandStaff) {
-      if (sxNotes.length) {
-        [...sxNotes].reverse().forEach((n, lIdx) => {
-          const labelStr = formatItalianNote(n.noteName, n.alter, n.octave, showOctave);
-          const tEl = createSvgElement('text', {
-            x: cx,
-            y: sxLabelsY + lIdx * labelLineH,
-            'text-anchor': 'middle',
-            'font-size': noteFontSize,
-            'font-weight': '700',
-            fill: '#47543a',
-            'font-family': "Inter, system-ui, -apple-system, sans-serif"
-          });
-          tEl.textContent = labelStr;
-          svg.appendChild(tEl);
-        });
-      } else {
-        const emptyEl = createSvgElement('text', {
-          x: cx, y: sxLabelsY, 'text-anchor': 'middle', 'font-size': 10.5, fill: '#999999', 'font-family': 'sans-serif'
-        });
-        emptyEl.textContent = '—';
-        svg.appendChild(emptyEl);
-      }
     }
 
     if (includeLyricRow && ev.lyric) {
@@ -2982,9 +2998,17 @@ async function renderSvgRowToCanvasImage(svgEl, scale = 1.6) {
   }
 }
 
+function annotatedOriginalDataUrl() {
+  if (!currentScoreState.baseCanvasSnapshot || !currentScoreState.notes.some(n => typeof n.x === 'number')) return null;
+  drawOmrOverlayOnCanvas();
+  return scoreCanvas.toDataURL('image/jpeg', 0.92);
+}
 function openStandalonePrintView() {
   renderPrintableNoteSheet();
-  const rowsHtml = printableSheetRowsEl.innerHTML;
+  const originalImg = annotatedOriginalDataUrl();
+  const rowsHtml = originalImg
+    ? `<img src="${originalImg}" alt="Spartito originale con nomi sopra le note" style="width:100%;height:auto;display:block">`
+    : printableSheetRowsEl.innerHTML;
   const titleText = escapeXml(currentScoreState.title || 'Spartito — Nomi Note');
   const metaText = escapeXml(printableSheetMetaEl.textContent || '');
   const printWin = window.open('', '_blank');
@@ -3023,6 +3047,23 @@ function openStandalonePrintView() {
 }
 
 async function downloadNoteSheetPdf() {
+  const originalImg = annotatedOriginalDataUrl();
+  if (originalImg && window.jspdf?.jsPDF) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    const pageW = doc.internal.pageSize.getWidth(), pageH = doc.internal.pageSize.getHeight();
+    const margin = 10, usableW = pageW - margin * 2, usableH = pageH - margin * 2 - 12;
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(13);
+    doc.text(currentScoreState.title || 'Spartito — nomi sopra le note', margin, margin + 4);
+    const ratio = scoreCanvas.height / scoreCanvas.width;
+    let w = usableW, h = w * ratio;
+    if (h > usableH) { h = usableH; w = h / ratio; }
+    doc.addImage(originalImg, 'JPEG', (pageW - w) / 2, margin + 10, w, h);
+    const safe = (currentScoreState.title || 'spartito').toLowerCase().replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'spartito';
+    doc.save(`${safe}-originale-nomi-sopra-note.pdf`);
+    omrStatusText.textContent = 'PDF dello spartito originale con nomi sopra le note scaricato.';
+    return;
+  }
   renderPrintableNoteSheet();
   const svgs = [...printableSheetRowsEl.querySelectorAll('svg')];
   if (!svgs.length) {
@@ -3132,98 +3173,15 @@ function refreshTranscriptionUI() {
   const notes = currentScoreState.notes;
   const certainCount = notes.filter(n => !n.uncertain).length;
   const uncertainCount = notes.filter(n => n.uncertain).length;
-
   document.getElementById('metricStaves').textContent = String(currentScoreState.staves.length);
   document.getElementById('metricCertain').textContent = String(certainCount);
   document.getElementById('metricUncertain').textContent = String(uncertainCount);
-
   sendToLearnBtn.disabled = notes.length === 0;
   exportNoteSheetPdfBtn.disabled = notes.length === 0;
   musicXmlOutput.value = buildMusicXmlFromState();
   renderPrintableNoteSheet();
-
-  if (!notes.length) {
-    transcriptionList.innerHTML = `<div class="measure-block"><span class="selected-meta">Nessuna nota ancora trascritta. Usa "＋ Aggiungi nota" per inserirne manualmente.</span></div>`;
-    return;
-  }
-
-  const byStaff = new Map();
-  notes.forEach(n => {
-    const stNum = n.staffNumber || (n.hand === 'SX' ? 2 : 1);
-    if (!byStaff.has(stNum)) byStaff.set(stNum, []);
-    byStaff.get(stNum).push(n);
-  });
-
-  const globalGroupMap = new Map();
-  notes.forEach(n => {
-    const gKey = n.chordGroup || n.id;
-    if (!globalGroupMap.has(gKey)) globalGroupMap.set(gKey, []);
-    globalGroupMap.get(gKey).push(n);
-  });
-
-  const combinedTokens = [];
-  globalGroupMap.forEach(grp => {
-    const sorted = grp.slice().sort((a, b) => a.midi - b.midi);
-    const names = sorted.map(x => formatItalianNote(x.noteName, x.alter, x.octave));
-    combinedTokens.push(names.length > 1 ? `[${names.join(' + ')}]` : names[0]);
-  });
-  const combinedSummaryHtml = `<div class="measure-block" style="background:#f3ebe0;border-color:#d9c8b6">
-    <div class="measure-title"><span>Esecuzione completa (note insieme tra [ ])</span><span>${globalGroupMap.size} passi</span></div>
-    <div style="font-size:12px;color:var(--ink);line-height:1.5">${escapeXml(combinedTokens.join(' '))}</div>
-  </div>`;
-
-  const sortedStaves = [...byStaff.keys()].sort((a, b) => a - b);
-  transcriptionList.innerHTML = combinedSummaryHtml + sortedStaves.map(stNum => {
-    const items = byStaff.get(stNum);
-    const clefLabel = items[0]?.hand === 'SX' ? 'Basso (SX)' : 'Violino (DX)';
-    const seqTokens = [];
-    const byGroup = new Map();
-    items.forEach(x => {
-      const gKey = x.chordGroup || x.id;
-      if (!byGroup.has(gKey)) byGroup.set(gKey, []);
-      byGroup.get(gKey).push(x);
-    });
-    byGroup.forEach((grp, gKey) => {
-      const fullGrp = (globalGroupMap.get(gKey) || grp).slice().sort((a, b) => a.midi - b.midi);
-      const names = fullGrp.map(x => formatItalianNote(x.noteName, x.alter, x.octave));
-      seqTokens.push(names.length > 1 ? `[${names.join(' + ')}]` : names[0]);
-    });
-    const seqText = seqTokens.join(' ');
-    const chipsHtml = [...byGroup.entries()].map(([gKey, grp]) => {
-      const fullGrp = (globalGroupMap.get(gKey) || grp).slice().sort((a, b) => a.midi - b.midi);
-      const isChord = fullGrp.length > 1;
-      const innerBtns = fullGrp.map(n => {
-        const label = formatItalianNote(n.noteName, n.alter, n.octave);
-        const isEditing = n.id === currentScoreState.editingId;
-        return `<button type="button" class="note-chip ${n.uncertain ? 'uncertain' : ''} ${isEditing ? 'active' : ''}" data-edit-id="${n.id}" title="${n.reason}" style="${isChord ? 'padding:3px 8px;font-size:11.5px' : ''}">
-          ${n.uncertain ? '?' : ''}${label} <span style="opacity:.7">(${n.hand})</span>
-        </button>`;
-      }).join('<span style="font-weight:700;color:var(--terra-dark);padding:0 2px">+</span>');
-      return isChord
-        ? `<span style="display:inline-flex;align-items:center;gap:2px;background:#efe5d8;border:1px solid #d4bea6;border-radius:999px;padding:2px 6px" title="Note da suonare insieme">${innerBtns}</span>`
-        : innerBtns;
-    }).join('');
-    return `<div class="measure-block">
-      <div class="measure-title"><span>Pentagramma ${stNum} · ${clefLabel}</span><span>${items.length} note</span></div>
-      <div style="font-size:12px;color:var(--ink);margin-bottom:7px;line-height:1.45"><strong>Sequenza:</strong> ${escapeXml(seqText)}</div>
-      <div class="note-chips">${chipsHtml}</div>
-    </div>`;
-  }).join('');
-
-  transcriptionList.querySelectorAll('[data-edit-id]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const id = btn.dataset.editId;
-      const note = currentScoreState.notes.find(x => x.id === id);
-      if (!note) return;
-      currentScoreState.editingId = id;
-      openNoteEditor(note);
-      triggerSound(note.midi, 0.9);
-      drawOmrOverlayOnCanvas();
-      refreshTranscriptionUI();
-    });
-  });
+  drawOmrOverlayOnCanvas();
 }
-
 function openNoteEditor(note) {
   const drawer = document.getElementById('noteEditorDrawer');
   drawer.style.display = 'grid';
@@ -3546,27 +3504,114 @@ document.getElementById('toggleFocusModeBtn').addEventListener('click', e => {
 });
 
 
-// Accesso vero Firebase (progetto separato) + offline/sync
-let isVaultUnlocked=false, firebaseUser=null, firebaseApi=null, syncTimer=null;
-const vaultModal=document.getElementById('vaultModal'),vaultEmailInput=document.getElementById('vaultEmailInput'),vaultPassInput=document.getElementById('vaultPassInput'),vaultErrorMsg=document.getElementById('vaultErrorMsg'),vaultStatusDot=document.getElementById('vaultStatusDot'),vaultStatusLabel=document.getElementById('vaultStatusLabel'),syncStatusLabel=document.getElementById('syncStatusLabel'),openVaultBtn=document.getElementById('openVaultBtn'),syncNowBtn=document.getElementById('syncNowBtn'),lockVaultBtn=document.getElementById('lockVaultBtn');
-const pendingKey='piano_studio_sync_pending_v1';
-function updateSyncStatus(msg){if(syncStatusLabel)syncStatusLabel.textContent='· '+msg}
-function onlineStatus(){if(!navigator.onLine)updateSyncStatus(localStorage.getItem(pendingKey)?'Offline · modifiche in attesa':'Offline · dati sul dispositivo');else if(firebaseUser)updateSyncStatus(localStorage.getItem(pendingKey)?'Sincronizzazione…':'Sincronizzato');else updateSyncStatus('Archivio locale · accedi per sincronizzare')}
-function applyVaultUIState(){const bar=document.getElementById('libraryBar');if(bar)bar.style.display=savedLibrary.length?'grid':'none';vaultStatusDot.classList.toggle('locked',!firebaseUser);vaultStatusLabel.textContent=firebaseUser?('Accesso attivo: '+firebaseUser.email):'Archivio locale';openVaultBtn.style.display=firebaseUser?'none':'inline-flex';lockVaultBtn.style.display=firebaseUser?'inline-flex':'none';syncNowBtn.disabled=!firebaseUser;onlineStatus()}
-async function loadFirebase(){if(firebaseApi)return firebaseApi;let cfg=null;try{cfg=(await import('./firebase-config.js')).firebaseConfig}catch(_){}if(!cfg?.apiKey||!cfg?.projectId)throw new Error('Configurazione Firebase da completare');const [appM,authM,fsM,stM]=await Promise.all([import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js'),import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js'),import('https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js')]);const app=appM.initializeApp(cfg);const auth=authM.getAuth(app);await authM.setPersistence(auth,authM.indexedDBLocalPersistence);const db=fsM.initializeFirestore(app,{localCache:fsM.persistentLocalCache({tabManager:fsM.persistentMultipleTabManager()})});firebaseApi={auth,db,storage:stM.getStorage(app),authM,fsM,stM};authM.onAuthStateChanged(auth,async u=>{firebaseUser=u;isVaultUnlocked=!!u;applyVaultUIState();if(u){await pullCloudDatabase();await pushCloudDatabase()}});return firebaseApi}
-async function pushCloudDatabase(){if(!firebaseUser||!firebaseApi)return;localStorage.setItem(pendingKey,'1');onlineStatus();try{const {db,fsM}=firebaseApi;await Promise.all(savedLibrary.map(r=>fsM.setDoc(fsM.doc(db,'users',firebaseUser.uid,'scores',String(r.id)),JSON.parse(JSON.stringify(r)),{merge:true})));localStorage.removeItem(pendingKey)}catch(_){}onlineStatus()}
-async function pullCloudDatabase(){if(!firebaseUser||!firebaseApi)return;try{const {db,fsM}=firebaseApi;const snap=await fsM.getDocs(fsM.collection(db,'users',firebaseUser.uid,'scores'));const remote=snap.docs.map(d=>d.data());const map=new Map();[...remote,...savedLibrary].forEach(r=>{if(r?.id&&(!map.has(r.id)||(r.updatedAt||0)>=(map.get(r.id).updatedAt||0)))map.set(r.id,r)});savedLibrary=[...map.values()].sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,50);renderLibraryBar();applyVaultUIState()}catch(_){onlineStatus()}}
-openVaultBtn.addEventListener('click',async()=>{vaultErrorMsg.textContent='';vaultModal.classList.add('open');vaultEmailInput.focus();try{await loadFirebase()}catch(e){vaultErrorMsg.textContent=e.message}});
-document.getElementById('closeVaultBtn').addEventListener('click',()=>vaultModal.classList.remove('open'));
-async function authAction(create){try{const api=await loadFirebase();const email=vaultEmailInput.value.trim(),pass=vaultPassInput.value;if(create)await api.authM.createUserWithEmailAndPassword(api.auth,email,pass);else await api.authM.signInWithEmailAndPassword(api.auth,email,pass);vaultPassInput.value='';vaultModal.classList.remove('open')}catch(e){vaultErrorMsg.textContent=e.message||'Accesso non riuscito'}}
-document.getElementById('submitVaultBtn').addEventListener('click',()=>authAction(false));
-document.getElementById('registerVaultBtn')?.addEventListener('click',()=>authAction(true));
-lockVaultBtn.addEventListener('click',async()=>{if(firebaseApi)await firebaseApi.authM.signOut(firebaseApi.auth)});
-syncNowBtn.addEventListener('click',async()=>{await pullCloudDatabase();await pushCloudDatabase()});
-const _origPersistLibrary=persistLibrary;persistLibrary=function(){_origPersistLibrary();applyVaultUIState();if(firebaseUser){localStorage.setItem(pendingKey,'1');clearTimeout(syncTimer);syncTimer=setTimeout(pushCloudDatabase,600)}};
-window.addEventListener('online',async()=>{onlineStatus();if(firebaseUser){await pullCloudDatabase();await pushCloudDatabase()}});window.addEventListener('offline',onlineStatus);
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-loadFirebase().catch(()=>applyVaultUIState());applyVaultUIState();
+// Sincronizzazione vera Piano Studio (Worker dedicato, account personale) + offline
+const SYNC_API = 'https://piano-studio-sync.chiara-minutoli007.workers.dev';
+let syncUser = null, syncTimer = null;
+const vaultModal = document.getElementById('vaultModal'), vaultEmailInput = document.getElementById('vaultEmailInput'),
+  vaultPassInput = document.getElementById('vaultPassInput'), vaultInviteInput = document.getElementById('vaultInviteInput'),
+  vaultErrorMsg = document.getElementById('vaultErrorMsg'), vaultStatusDot = document.getElementById('vaultStatusDot'),
+  vaultStatusLabel = document.getElementById('vaultStatusLabel'), syncStatusLabel = document.getElementById('syncStatusLabel'),
+  openVaultBtn = document.getElementById('openVaultBtn'), syncNowBtn = document.getElementById('syncNowBtn'),
+  lockVaultBtn = document.getElementById('lockVaultBtn');
+const pendingKey = 'piano_studio_sync_pending_v1';
+const sessionKey = 'piano_studio_session_v1';
+function updateSyncStatus(msg) { if (syncStatusLabel) syncStatusLabel.textContent = '· ' + msg; }
+function onlineStatus() {
+  if (!navigator.onLine) updateSyncStatus(localStorage.getItem(pendingKey) ? 'Offline · modifiche in attesa' : 'Offline · dati sul dispositivo');
+  else if (syncUser) updateSyncStatus(localStorage.getItem(pendingKey) ? 'Sincronizzazione…' : 'Sincronizzato');
+  else updateSyncStatus('Archivio locale · accedi per sincronizzare');
+}
+function applyVaultUIState() {
+  const bar = document.getElementById('libraryBar');
+  if (bar) bar.style.display = savedLibrary.length ? 'grid' : 'none';
+  vaultStatusDot.classList.toggle('locked', !syncUser);
+  vaultStatusLabel.textContent = syncUser ? ('Accesso attivo: ' + syncUser.email) : 'Archivio locale';
+  openVaultBtn.style.display = syncUser ? 'none' : 'inline-flex';
+  lockVaultBtn.style.display = syncUser ? 'inline-flex' : 'none';
+  syncNowBtn.disabled = !syncUser;
+  onlineStatus();
+}
+function session() { try { return JSON.parse(localStorage.getItem(sessionKey) || 'null'); } catch (_) { return null; } }
+async function api(path, opts = {}) {
+  const s = session();
+  const r = await fetch(SYNC_API + path, {
+    ...opts,
+    headers: { 'Content-Type': 'application/json', ...(s?.token ? { Authorization: 'Bearer ' + s.token } : {}), ...(opts.headers || {}) }
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || 'Sincronizzazione non riuscita');
+  return data;
+}
+function mergeLibrary(remote) {
+  const map = new Map();
+  [...(remote || []), ...savedLibrary].forEach(r => {
+    if (r?.id && (!map.has(r.id) || (r.updatedAt || 0) >= (map.get(r.id).updatedAt || 0))) map.set(r.id, r);
+  });
+  savedLibrary = [...map.values()].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, 50);
+}
+async function pullCloud() {
+  if (!syncUser || !navigator.onLine) return;
+  const data = await api('/library');
+  mergeLibrary(data.scores);
+  if (data.settings?.keyboardKeys && [49, 61, 76, 88].includes(data.settings.keyboardKeys) && data.settings.keyboardKeys !== keyboardKeys) {
+    keyboardKeys = data.settings.keyboardKeys;
+    localStorage.setItem('piano_studio_keyboard_keys', String(keyboardKeys));
+    buildKeyboard();
+  }
+  const _p = persistLibrary; persistLibrary = _origPersistLibrary; persistLibrary(); persistLibrary = _p;
+  renderLibraryBar(); applyVaultUIState();
+}
+async function pushCloud() {
+  if (!syncUser) return;
+  localStorage.setItem(pendingKey, '1'); onlineStatus();
+  if (!navigator.onLine) return;
+  try {
+    await api('/library', { method: 'PUT', body: JSON.stringify({ scores: savedLibrary, settings: { keyboardKeys } }) });
+    localStorage.removeItem(pendingKey);
+  } catch (_) { /* resta in attesa, riprova al ritorno rete */ }
+  onlineStatus();
+}
+function queueSync() {
+  localStorage.setItem(pendingKey, '1'); onlineStatus();
+  clearTimeout(syncTimer); syncTimer = setTimeout(pushCloud, 700);
+}
+async function authAction(create) {
+  vaultErrorMsg.textContent = '';
+  try {
+    const data = await api(create ? '/register' : '/login', {
+      method: 'POST',
+      body: JSON.stringify({ email: vaultEmailInput.value.trim(), password: vaultPassInput.value, invite: vaultInviteInput?.value.trim() })
+    });
+    localStorage.setItem(sessionKey, JSON.stringify({ token: data.token, email: data.email }));
+    syncUser = { email: data.email };
+    vaultPassInput.value = ''; if (vaultInviteInput) vaultInviteInput.value = '';
+    vaultModal.classList.remove('open');
+    applyVaultUIState();
+    await pullCloud(); await pushCloud();
+  } catch (e) { vaultErrorMsg.textContent = e.message || 'Accesso non riuscito'; }
+}
+openVaultBtn.addEventListener('click', () => { vaultErrorMsg.textContent = ''; vaultModal.classList.add('open'); vaultEmailInput.focus(); });
+document.getElementById('closeVaultBtn').addEventListener('click', () => vaultModal.classList.remove('open'));
+document.getElementById('submitVaultBtn').addEventListener('click', () => authAction(false));
+document.getElementById('registerVaultBtn')?.addEventListener('click', () => authAction(true));
+lockVaultBtn.addEventListener('click', async () => {
+  try { await api('/logout', { method: 'POST', body: '{}' }); } catch (_) {}
+  localStorage.removeItem(sessionKey); syncUser = null; applyVaultUIState();
+});
+syncNowBtn.addEventListener('click', async () => { try { await pullCloud(); await pushCloud(); } catch (_) { onlineStatus(); } });
+const _origPersistLibrary = persistLibrary;
+persistLibrary = function () { _origPersistLibrary(); applyVaultUIState(); if (syncUser) queueSync(); else localStorage.setItem(pendingKey, '1'); };
+window.addEventListener('online', async () => { onlineStatus(); if (syncUser) { try { await pullCloud(); } catch (_) {} await pushCloud(); } });
+window.addEventListener('offline', onlineStatus);
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+(function restoreSession() {
+  const s = session();
+  if (s?.token && s?.email) {
+    syncUser = { email: s.email };
+    applyVaultUIState();
+    if (navigator.onLine) pullCloud().then(pushCloud).catch(() => onlineStatus());
+  } else applyVaultUIState();
+})();
 
 // Inizializzazione completa
 buildKeyboard();
