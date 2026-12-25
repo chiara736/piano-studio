@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#b96f52">
+<script>(function(){try{var m=localStorage.getItem('piano_studio_theme');if(m!=='light'&&m!=='dark'&&m!=='system')m='system';var dark=m==='dark'||(m==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);var r=document.documentElement;r.dataset.themeMode=m;r.dataset.theme=dark?'dark':'light';r.style.colorScheme=dark?'dark':'light';}catch(e){}})();</script>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23b96f52%27/%3E%3Crect x=%2710%27 y=%2718%27 width=%2744%27 height=%2728%27 rx=%274%27 fill=%27%23fffdf8%27/%3E%3Cline x1=%2719%27 y1=%2718%27 x2=%2719%27 y2=%2746%27 stroke=%27%2340352d%27 stroke-width=%271.5%27/%3E%3Cline x1=%2728%27 y1=%2718%27 x2=%2728%27 y2=%2746%27 stroke=%27%2340352d%27 stroke-width=%271.5%27/%3E%3Cline x1=%2737%27 y1=%2718%27 x2=%2737%27 y2=%2746%27 stroke=%27%2340352d%27 stroke-width=%271.5%27/%3E%3Cline x1=%2745%27 y1=%2718%27 x2=%2745%27 y2=%2746%27 stroke=%27%2340352d%27 stroke-width=%271.5%27/%3E%3Crect x=%2716%27 y=%2718%27 width=%275%27 height=%2716%27 rx=%271%27 fill=%27%2340352d%27/%3E%3Crect x=%2725%27 y=%2718%27 width=%275%27 height=%2716%27 rx=%271%27 fill=%27%2340352d%27/%3E%3Crect x=%2742%27 y=%2718%27 width=%275%27 height=%2716%27 rx=%271%27 fill=%27%2340352d%27/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAACt0lEQVR42u3SMUoEQRRF0d6QoblrMHYDRqZuzZ2ZyIjZgMFMSbV8LqfgpkX3q3Mcg8/H2/NF8zocYIEHWIBDLLhBFtggKw/bAymB2qMoA9tDKIPaAyiB2ujKwDa0MqgNrAxqwyqF2qjKgDaoMqgNqQxqAyqF2njKgDacMqgNphRqYykD2lBKoTaSMqANpBRq4whoaSJowyiF2igCWgJaOhm0QZRCbQwBLQEtAS0BLaAloKVRoA2hFGojCGgJaAloCWgBfWqXr8/lnh4fltp1173f9/768quz/m/aPSs7XQc00EADDTTQQAMNNNBAAw000EADDTTQQAMNNNBAAw000EADDTTQQAMNNNBAAw000EADDTTQQAMNNNBAAw000EADDTTQQAMNNNBAAw000EADDTTQQAMNNNBAAw000EADDTTQQAMNNNBAAw000EADDTTQQAMNNNBAAw000EADDTTQQAMNNNBAAw000EADDTTQQAMNNNBAAw000EADDTTQQAMNNNBAAw000EADDTTQQAMNNNBAAw000FtB38KzCmgXxN33TPymnXsDDTTQQAMNNNBAAw000EADDTTQQAMNNNBAAw000EADDTTQQAMNNNBAAw000EADDTTQQAMNNNBAAw000EADDTTQQAMNNNBAAw000EADDTTQQAMNNNBAAw000EADDTTQQAMNNNBAAw000EADDTTQQAMNNNBAAw000EADDTTQQAMNNNBAS/MDWkBLQEtAS4ugf44hlMEMtICWgJaAloAW0AYR0NJI0FArhRloAS0BLf0TaKiVwgy0gJYmg4ZaKcxAKwcaaqUwA60caKiVwgy1cpiBVg401Ephhlo5zFArhxlo5UBDrRRmqJXDDLVymMFWDjLUSmKGWjnMYCsHGWolMYOtHGSwlYQMt5KIAQfYAR7YP55v+GHPw2OfGPQAAAAASUVORK5CYII=">
 <link rel="manifest" href="manifest.json">
@@ -484,6 +485,135 @@ html,body,button,a,input,select,textarea,label{touch-action:manipulation}
 .settings-row small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
 .settings-row .sheet-per-row-input{width:58px;height:38px}
 .keyboard-head,.learn-discreet{padding-left:2px;padding-right:2px}
+
+/* Impostazioni complete: aspetto, schermo, ottava */
+.settings-modal{max-height:92dvh;overflow-y:auto}
+.settings-aspect{display:block;padding:6px 0 15px;border-bottom:1px solid #e6d5c0}
+.settings-aspect>span{font-size:14px;color:var(--ink)}
+.settings-seg{display:flex;gap:8px;margin-top:10px}
+.settings-seg button{flex:1;border:1px solid #d9c8b6;background:transparent;color:var(--ink);border-radius:999px;padding:9px 6px;font-size:13.5px;min-height:40px}
+.settings-seg button.active{background:#a85a40;border-color:#a85a40;color:#fff8f1;font-weight:650}
+.settings-switch{position:relative;display:inline-flex;flex:0 0 auto}
+.settings-switch input{appearance:none;-webkit-appearance:none;width:46px;height:27px;border-radius:999px;background:#d9c8b6;position:relative;cursor:pointer;transition:.2s;margin:0;border:0}
+.settings-switch input::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fffdf8;transition:.2s;box-shadow:0 1px 4px rgba(44,35,28,.25)}
+.settings-switch input:checked{background:#a85a40}
+.settings-switch input:checked::after{left:22px}
+.settings-row .styled-select{background:#fffdf8}
+
+/* Tema scuro */
+html[data-theme="dark"]{
+  --paper:#211712;--surface:#2c1e16;--surface-2:#38271c;--ink:#f3e7d7;
+  --muted:#c9ae97;--line:#513a2b;--terra:#c97b5a;--terra-dark:#e6ab85;
+  --sage:#a9b596;--warn:#d9a05f;--shadow:0 12px 35px rgba(0,0,0,.35);
+}
+html[data-theme="dark"] body{background:var(--paper);color:var(--ink)}
+html[data-theme="dark"] .topbar{background:rgba(33,23,18,.96);border-bottom-color:var(--line)}
+html[data-theme="dark"] .header-auth-btn{color:var(--terra-dark);border-bottom-color:var(--terra)}
+html[data-theme="dark"] .header-auth-btn:hover,html[data-theme="dark"] .header-auth-btn:active{background:transparent;color:var(--ink)}
+html[data-theme="dark"] .settings-gear{color:var(--terra-dark)}
+html[data-theme="dark"] .settings-gear:hover,html[data-theme="dark"] .settings-gear:active{background:#38271c}
+html[data-theme="dark"] .nav button{color:var(--muted)}
+html[data-theme="dark"] .nav button:hover{background:transparent;color:var(--ink)}
+html[data-theme="dark"] .nav button.active{background:transparent;color:var(--terra-dark);border-bottom-color:var(--terra)}
+html[data-theme="dark"] .sidebar{border-color:var(--line)}
+html[data-theme="dark"] .card{background:var(--surface);border-color:var(--line)}
+html[data-theme="dark"] .dropzone{background:#241812;border-color:#5b4230}
+html[data-theme="dark"] .dropzone.drag{background:#332016;border-color:var(--terra)}
+html[data-theme="dark"] .upload-symbol{background:#38271c;color:var(--terra-dark)}
+html[data-theme="dark"] .btn{background:#a85a40;color:#fff8f1}
+html[data-theme="dark"] .btn:hover{background:#96543d}
+html[data-theme="dark"] .btn.secondary{background:#38271c;color:var(--ink)}
+html[data-theme="dark"] .btn.secondary:hover{background:#46301f}
+html[data-theme="dark"] .quick-card{background:#2c1e16}
+html[data-theme="dark"] .quick-card .mini-note{color:#e8d5bf}
+html[data-theme="dark"] .feature{background:var(--surface);border-color:var(--line)}
+html[data-theme="dark"] .notice{background:#2c1e16;color:var(--muted)}
+html[data-theme="dark"] .selection-bar{background:#2c1e16;border-color:var(--line)}
+html[data-theme="dark"] .selected-note{color:var(--terra-dark)}
+html[data-theme="dark"] .keyboard-wrap{background:#2c1e16}
+html[data-theme="dark"] .key{background:#f7efe2;border-color:#8a7460;color:#6b5847}
+html[data-theme="dark"] .key:hover{background:#fff8ec}
+html[data-theme="dark"] .key.black{background:#17100c;border-color:#000;color:#e8d5bf}
+html[data-theme="dark"] .key.selected{background:#e8c6b5;border-color:var(--terra);color:#7a3d24}
+html[data-theme="dark"] .key.black.selected{background:var(--terra);color:#fff}
+html[data-theme="dark"] .library-bar,html[data-theme="dark"] .vault-bar{background:transparent}
+html[data-theme="dark"] .library-search{border-bottom-color:#6b4c36;color:var(--ink)}
+html[data-theme="dark"] .library-search::placeholder{color:#a98a71}
+html[data-theme="dark"] .library-row{border-bottom-color:var(--line)}
+html[data-theme="dark"] .library-row.active{border-bottom-color:var(--terra)}
+html[data-theme="dark"] .library-row-title{color:var(--ink)}
+html[data-theme="dark"] .library-row.active .library-row-title{color:var(--terra-dark)}
+html[data-theme="dark"] .library-more-btn{color:var(--ink)}
+html[data-theme="dark"] .library-more-btn:hover,html[data-theme="dark"] .library-more-btn[aria-expanded="true"]{background:#38271c;color:var(--terra-dark)}
+html[data-theme="dark"] .library-menu{background:#332216;border-color:#5b4230;box-shadow:0 18px 42px rgba(0,0,0,.5)}
+html[data-theme="dark"] .library-menu button{color:var(--ink)}
+html[data-theme="dark"] .library-menu button:hover,html[data-theme="dark"] .library-menu button:active{background:#42301f}
+html[data-theme="dark"] .library-menu button.danger{color:#e6ab85}
+html[data-theme="dark"] .vault-modal{background:var(--surface);border-color:var(--line)}
+html[data-theme="dark"] .vault-field input{background:#241812;border-color:#5b4230;color:var(--ink)}
+html[data-theme="dark"] .metric-pill,html[data-theme="dark"] .measure-block,html[data-theme="dark"] .speed-control{background:#2c1e16;border-color:var(--line)}
+html[data-theme="dark"] .note-chip{background:#241812;border-color:#5b4230;color:var(--ink)}
+html[data-theme="dark"] .note-chip:hover{background:#332016;border-color:var(--terra)}
+html[data-theme="dark"] .note-chip.uncertain{background:#33240f;color:#eec27f;border-color:var(--warn)}
+html[data-theme="dark"] .editor-drawer{background:#241812;border-color:var(--line)}
+html[data-theme="dark"] .editor-row select,html[data-theme="dark"] .editor-row input[type=text],html[data-theme="dark"] .editor-row input[type=number],html[data-theme="dark"] .styled-select,html[data-theme="dark"] .xml-box{background:#1d130d;border-color:#5b4230;color:var(--ink)}
+html[data-theme="dark"] .pdf-sheet-box{background:#2c1e16;border-color:var(--line)}
+html[data-theme="dark"] .pdf-staff-row{background:#fffefa;border-radius:10px;padding:8px 4px}
+html[data-theme="dark"] .pdf-page-line{color:var(--muted)}
+html[data-theme="dark"] .sheet-page-btn{background:#241812;border-color:var(--line);color:var(--ink)}
+html[data-theme="dark"] .sheet-page-dot{background:#5b4230}
+html[data-theme="dark"] .sheet-page-dot.active{background:var(--terra)}
+html[data-theme="dark"] .sheet-per-row-input{background:#1d130d;border-color:#5b4230;color:var(--ink)}
+html[data-theme="dark"] .octave-switch input,html[data-theme="dark"] .settings-switch input{background:#5b4230}
+html[data-theme="dark"] .octave-switch input:checked,html[data-theme="dark"] .settings-switch input:checked{background:#a85a40}
+html[data-theme="dark"] .home-rows,html[data-theme="dark"] .home-row,html[data-theme="dark"] .home-fit{border-color:var(--line)}
+html[data-theme="dark"] .home-row{color:var(--ink)}
+html[data-theme="dark"] .home-row:hover .home-row-title,html[data-theme="dark"] .home-row:active .home-row-title{color:var(--terra-dark)}
+html[data-theme="dark"] #home .home-upload{background:#fffaf1;color:#3d2a20;border-color:#e6d5c0}
+html[data-theme="dark"] #home .home-upload:hover,html[data-theme="dark"] #home .home-upload:active{background:#fff3e4}
+html[data-theme="dark"] #home .home-upload-formats,html[data-theme="dark"] #home .home-upload-plus{color:#96543d}
+html[data-theme="dark"] #home .home-drop-hint{color:#77695c}
+html[data-theme="dark"] .home-keys{border-color:var(--line);background:repeating-linear-gradient(90deg,#f7efe2 0 34px,#8a7460 34px 35px)}
+html[data-theme="dark"] .home-fit-status,html[data-theme="dark"] .yamaha-fit strong,html[data-theme="dark"] .learn-where{color:#b7c79b}
+html[data-theme="dark"] .home-fit-status.warn,html[data-theme="dark"] .yamaha-fit.warn strong{color:#e6ab85}
+html[data-theme="dark"] .mini-keys{background:#f7efe2;border-color:#8a7460}
+html[data-theme="dark"] #scores .paper-preview,html[data-theme="dark"] .paper-preview{background:#fffaf1;color:#40352d;border-color:#e6d5c0}
+html[data-theme="dark"] #scores .empty-copy{color:#77695c}
+html[data-theme="dark"] #scoreWorkspace>.card{background:var(--surface);border-color:var(--line)}
+html[data-theme="dark"] #renameScoreBtn{background:#38271c;color:var(--terra-dark)}
+html[data-theme="dark"] .score-correct-row{border-bottom-color:var(--line)}
+html[data-theme="dark"] .score-correct-row button{color:var(--muted)}
+html[data-theme="dark"] .score-correct-row button:hover{color:var(--terra-dark)}
+html[data-theme="dark"] .yamaha-panel{border-top-color:var(--line)}
+html[data-theme="dark"] .yamaha-fit{color:#e8d5bf}
+html[data-theme="dark"] .library-load-more{color:var(--muted)}
+html[data-theme="dark"] #learn .card{background:var(--surface);border-color:var(--line)}
+html[data-theme="dark"] #learn .selection-bar{border-bottom-color:var(--line)}
+html[data-theme="dark"] #learn .selected-note{color:#f0c9ae}
+html[data-theme="dark"] .staff-stage,html[data-theme="dark"] #learn .staff-stage{background:#fffefa;color:#40352d}
+html[data-theme="dark"] .canvas-stage{background:#fffefa;border-color:var(--line)}
+html[data-theme="dark"] .around-key{background:#f7efe2;border-color:#8a7460;color:#6b5847}
+html[data-theme="dark"] .around-key.selected{background:#e8c6b5;color:#7a3d24}
+html[data-theme="dark"] .around-black{background:#17100c;border-color:#000}
+html[data-theme="dark"] .learn-discreet{border-top-color:var(--line);color:var(--muted)}
+html[data-theme="dark"] #activeScoreStudyPanel{border-bottom-color:var(--line)!important}
+html[data-theme="dark"] .chord-choices button{background:#38271c;border-color:#5b4230;color:var(--ink)}
+html[data-theme="dark"] .chord-choices button.active{background:#a85a40;border-color:#a85a40;color:#fff8f1}
+html[data-theme="dark"] .chord-detail{color:#e8d5bf}
+html[data-theme="dark"] #noteReference button{background:#38271c!important;border-color:#5b4230!important;color:var(--ink)}
+html[data-theme="dark"] #noteReference button span{color:var(--muted)!important}
+html[data-theme="dark"] #rhythmReference>div{background:#2c1e16!important;color:var(--ink)}
+html[data-theme="dark"] #rhythmReference>div strong{color:var(--muted)!important}
+html[data-theme="dark"] .settings-modal{background:#2c1e16;border-color:#513a2b}
+html[data-theme="dark"] .settings-close{background:#38271c;color:var(--ink)}
+html[data-theme="dark"] .settings-row,html[data-theme="dark"] .settings-aspect{border-bottom-color:var(--line)}
+html[data-theme="dark"] .settings-seg button{border-color:#5b4230;color:var(--ink)}
+html[data-theme="dark"] .settings-seg button.active{background:#a85a40;border-color:#a85a40;color:#fff8f1}
+html[data-theme="dark"] .settings-row .styled-select{background:#1d130d}
+html[data-theme="dark"] .home-staff svg line{stroke:#8a6a52}
+html[data-theme="dark"] .home-staff svg ellipse{fill:#e8d5bf}
+html[data-theme="dark"] .home-staff svg text{fill:#e6ab85}
+@media print{html[data-theme="dark"] body{background:#fff!important;color:#111!important}html[data-theme="dark"] .pdf-sheet-box{background:#fff!important}html[data-theme="dark"] .pdf-staff-row{background:#fff;padding:0}}
 </style>
 </head>
 <body>
@@ -628,10 +758,6 @@ html,body,button,a,input,select,textarea,label{touch-action:manipulation}
               </div>
               <div class="yamaha-panel" id="yamahaPanel" hidden>
                 <div class="yamaha-fit" id="yamahaFit"></div>
-                <details class="yamaha-settings">
-                  <summary>Impostazioni YPT-260 per questo brano</summary>
-                  <div class="yamaha-settings-grid" id="yamahaSettingsGrid"></div>
-                </details>
               </div>
             </div>
             <div class="toolbar-group" id="pdfPageControls" style="display:none">
@@ -711,9 +837,7 @@ html,body,button,a,input,select,textarea,label{touch-action:manipulation}
               <div class="pdf-page-line" id="printableSheetMeta">Pagina 1</div>
               <div class="pdf-controls-row">
               <div class="toolbar-group">
-                <label class="octave-switch">
-                  <input type="checkbox" id="sheetShowOctave" checked> Ottava
-                </label>
+                <input type="checkbox" id="sheetShowOctave" checked hidden>
                 <input type="checkbox" id="sheetShowLyrics" checked hidden>
                 <input type="checkbox" id="sheetGrandStaff" checked hidden>
                 
@@ -877,9 +1001,21 @@ html,body,button,a,input,select,textarea,label{touch-action:manipulation}
 <div class="settings-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
   <div class="settings-modal">
     <div class="settings-head"><h3 id="settingsTitle">Impostazioni</h3><button class="settings-close" id="settingsCloseBtn" type="button" aria-label="Chiudi impostazioni">✕</button></div>
+    <div class="settings-aspect">
+      <span id="settingsAspectLabel">Aspetto</span>
+      <div class="settings-seg" role="group" aria-labelledby="settingsAspectLabel">
+        <button type="button" data-theme-choice="light" aria-pressed="false">Chiaro</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Scuro</button>
+        <button type="button" data-theme-choice="system" aria-pressed="false">Sistema</button>
+      </div>
+    </div>
     <div class="settings-row">
-      <label for="sheetEventsPerRow">Note per riga<small>Nello spartito e nel PDF</small></label>
-      <input id="sheetEventsPerRow" class="sheet-per-row-input" type="number" inputmode="numeric" min="2" max="20" step="1" value="6" aria-label="Note per riga">
+      <label for="settingsWakeLock">Schermo sempre acceso<small>Mentre suoni, non si spegne</small></label>
+      <span class="settings-switch"><input type="checkbox" id="settingsWakeLock" aria-label="Schermo sempre acceso"></span>
+    </div>
+    <div class="settings-row">
+      <label for="settingsShowOctave">Ottava nei nomi<small>Do3, Fa5 sopra le note</small></label>
+      <span class="settings-switch"><input type="checkbox" id="settingsShowOctave" aria-label="Ottava nei nomi" checked></span>
     </div>
     <div class="settings-row">
       <label for="keyboardKeysSelect">Tasti pianola<small>La tastiera si adatta alla tua</small></label>
@@ -889,6 +1025,10 @@ html,body,button,a,input,select,textarea,label{touch-action:manipulation}
         <option value="76">76 tasti</option>
         <option value="88">88 tasti</option>
       </select>
+    </div>
+    <div class="settings-row">
+      <label for="sheetEventsPerRow">Note per riga<small>Nello spartito e nel PDF</small></label>
+      <input id="sheetEventsPerRow" class="sheet-per-row-input" type="number" inputmode="numeric" min="2" max="20" step="1" value="6" aria-label="Note per riga">
     </div>
   </div>
 </div>
@@ -919,6 +1059,97 @@ document.getElementById('settingsGearBtn')?.addEventListener('click', openSettin
 document.getElementById('settingsCloseBtn')?.addEventListener('click', closeSettings);
 document.getElementById('settingsModal')?.addEventListener('click', e => { if (e.target === e.currentTarget) closeSettings(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('settingsModal')?.classList.contains('open')) closeSettings(); });
+
+// Aspetto (chiaro/scuro/sistema), schermo sempre acceso, ottava nei nomi
+(function initAppSettings() {
+  const THEME_KEY = 'piano_studio_theme';
+  const WAKE_KEY = 'piano_studio_keep_awake';
+  const OCTAVE_KEY = 'piano_studio_show_octave';
+  const media = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+  let themeMode = localStorage.getItem(THEME_KEY);
+  if (!['light','dark','system'].includes(themeMode)) themeMode = 'system';
+  function applyTheme() {
+    const dark = themeMode === 'dark' || (themeMode === 'system' && !!(media && media.matches));
+    const root = document.documentElement;
+    root.dataset.themeMode = themeMode;
+    root.dataset.theme = dark ? 'dark' : 'light';
+    root.style.colorScheme = dark ? 'dark' : 'light';
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', dark ? '#211712' : '#b96f52');
+    document.querySelectorAll('[data-theme-choice]').forEach(b => {
+      const on = b.dataset.themeChoice === themeMode;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  document.querySelectorAll('[data-theme-choice]').forEach(b => b.addEventListener('click', () => {
+    themeMode = b.dataset.themeChoice;
+    localStorage.setItem(THEME_KEY, themeMode);
+    applyTheme();
+  }));
+  if (media) { if (media.addEventListener) media.addEventListener('change', applyTheme); else if (media.addListener) media.addListener(applyTheme); }
+  applyTheme();
+
+  // Schermo sempre acceso (Wake Lock): attivo di default, scelta salvata
+  const wakeToggle = document.getElementById('settingsWakeLock');
+  let wakeWanted = localStorage.getItem(WAKE_KEY) !== '0';
+  let wakeSentinel = null;
+  async function requestWakeLock() {
+    if (!wakeWanted || wakeSentinel || document.visibilityState !== 'visible') return;
+    if (!('wakeLock' in navigator) || !navigator.wakeLock?.request) {
+      document.documentElement.dataset.wakeLock = 'unsupported';
+      return;
+    }
+    try {
+      wakeSentinel = await navigator.wakeLock.request('screen');
+      document.documentElement.dataset.wakeLock = 'on';
+      wakeSentinel.addEventListener?.('release', () => {
+        wakeSentinel = null;
+        document.documentElement.dataset.wakeLock = wakeWanted ? 'waiting' : 'off';
+      });
+    } catch (_) {
+      wakeSentinel = null;
+      document.documentElement.dataset.wakeLock = 'waiting';
+    }
+  }
+  async function releaseWakeLock() {
+    const s = wakeSentinel; wakeSentinel = null;
+    document.documentElement.dataset.wakeLock = 'off';
+    try { await s?.release(); } catch (_) {}
+  }
+  if (wakeToggle) {
+    wakeToggle.checked = wakeWanted;
+    wakeToggle.addEventListener('change', () => {
+      wakeWanted = wakeToggle.checked;
+      localStorage.setItem(WAKE_KEY, wakeWanted ? '1' : '0');
+      if (wakeWanted) requestWakeLock(); else releaseWakeLock();
+    });
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') requestWakeLock(); });
+  document.addEventListener('pointerdown', () => requestWakeLock(), { passive: true });
+  document.addEventListener('keydown', () => requestWakeLock());
+  if (wakeWanted) requestWakeLock(); else document.documentElement.dataset.wakeLock = 'off';
+
+  // Ottava nei nomi: sincronizzata con spartito/PDF (sheetShowOctave)
+  const octaveToggle = document.getElementById('settingsShowOctave');
+  const sheetOctave = document.getElementById('sheetShowOctave');
+  const showOctave = localStorage.getItem(OCTAVE_KEY) !== '0';
+  if (sheetOctave) sheetOctave.checked = showOctave;
+  if (octaveToggle) {
+    octaveToggle.checked = showOctave;
+    octaveToggle.addEventListener('change', () => {
+      localStorage.setItem(OCTAVE_KEY, octaveToggle.checked ? '1' : '0');
+      if (sheetOctave && sheetOctave.checked !== octaveToggle.checked) {
+        sheetOctave.checked = octaveToggle.checked;
+        sheetOctave.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+  }
+  sheetOctave?.addEventListener('change', () => {
+    localStorage.setItem(OCTAVE_KEY, sheetOctave.checked ? '1' : '0');
+    if (octaveToggle) octaveToggle.checked = sheetOctave.checked;
+  });
+})();
 (function restoreNotesPerRow() {
   const saved = Number(localStorage.getItem('piano_studio_notes_per_row'));
   const input = document.getElementById('sheetEventsPerRow');
@@ -1735,10 +1966,10 @@ document.getElementById('correctNoteBtn')?.addEventListener('click', () => {
 document.getElementById('libraryLoadMoreBtn')?.addEventListener('click', () => document.getElementById('fileInput')?.click());
 document.getElementById('learnScorePill')?.addEventListener('click', () => switchView('scores'));
 document.getElementById('learnPagePill')?.addEventListener('click', () => switchView('scores'));
-document.getElementById('learnPrevMainBtn')?.addEventListener('click', () => { stopStudyPlayback(); activateStudyNote(studyIndex - 1); });
-document.getElementById('learnNextMainBtn')?.addEventListener('click', () => { stopStudyPlayback(); activateStudyNote(studyIndex + 1); });
+document.getElementById('learnPrevMainBtn')?.addEventListener('click', () => { const base = studyPlaybackState !== 'stopped' ? studyIndex - 1 : studyIndex; stopStudyPlayback(); activateStudyNote(base - 1); });
+document.getElementById('learnNextMainBtn')?.addEventListener('click', () => { const base = studyPlaybackState !== 'stopped' ? studyIndex - 1 : studyIndex; stopStudyPlayback(); activateStudyNote(base + 1); });
 document.getElementById('learnPlayMainBtn')?.addEventListener('click', () => {
-  if (typeof getFilteredStudyEvents === 'function' && getFilteredStudyEvents().length) startStudyPlayback();
+  if (typeof getFilteredStudyEvents === 'function' && getFilteredStudyEvents().length) toggleStudyPlayback();
   else (selectedMidis.length ? selectedMidis : [selectedMidi]).forEach(m => triggerSound(m));
 });
 
@@ -2078,12 +2309,7 @@ function loadSavedRecordIntoWorkspace(record) {
   scoreCanvas.height = 120;
   scoreCtx.fillStyle = '#fffefa';
   scoreCtx.fillRect(0, 0, 640, 120);
-  scoreCtx.fillStyle = '#77695c';
-  scoreCtx.font = '14px Georgia, serif';
-  scoreCtx.fillText(`Brano in archivio: ${record.title}`, 24, 52);
-  scoreCtx.font = '12px sans-serif';
-  scoreCtx.fillText(`${record.notes.length} note pronte · Puoi modificarle a destra o aprirle in "Impara a suonarlo"`, 24, 78);
-  omrStatusText.textContent = `Caricato dall'archivio locale (${record.notes.length} note).`;
+  omrStatusText.textContent = '';
 
   refreshTranscriptionUI();
   renderLibraryBar();
@@ -3967,6 +4193,10 @@ document.getElementById('downloadXmlBtn')?.addEventListener('click', () => {
 // Studio completo in "Impara a suonarlo"
 // =========================================================================
 let studyPlaybackTimer = null;
+let studyPlaybackState = 'stopped'; // stopped | playing | paused
+let studyScheduleStep = null;
+let studyStepDeadline = 0;
+let studyPausedRemainingMs = null;
 let studyIndex = 0;
 let isFocusMode = false;
 
@@ -3976,11 +4206,48 @@ const loopStudyToggle = document.getElementById('loopStudyToggle');
 const tempoSlider = document.getElementById('tempoSlider');
 const tempoValueEl = document.getElementById('tempoValue');
 
+function updatePlayButtons() {
+  const main = document.getElementById('learnPlayMainBtn');
+  if (main) {
+    main.textContent = studyPlaybackState === 'playing' ? '❚❚ Pausa' : (studyPlaybackState === 'paused' ? '▶ Riprendi' : '▶ Suona');
+    main.setAttribute('aria-pressed', studyPlaybackState === 'playing' ? 'true' : 'false');
+  }
+  const seq = document.getElementById('playScoreSeqBtn');
+  if (seq) {
+    seq.textContent = studyPlaybackState === 'playing' ? '❚❚ Pausa' : (studyPlaybackState === 'paused' ? '▶ Riprendi' : '▶ Riproduci');
+    seq.setAttribute('aria-pressed', studyPlaybackState === 'playing' ? 'true' : 'false');
+  }
+}
 function stopStudyPlayback() {
   if (studyPlaybackTimer) {
     clearTimeout(studyPlaybackTimer);
     studyPlaybackTimer = null;
   }
+  studyPlaybackState = 'stopped';
+  studyPausedRemainingMs = null;
+  updatePlayButtons();
+}
+function pauseStudyPlayback() {
+  if (studyPlaybackState !== 'playing') return;
+  if (studyPlaybackTimer) clearTimeout(studyPlaybackTimer);
+  studyPlaybackTimer = null;
+  studyPausedRemainingMs = Math.max(0, studyStepDeadline - Date.now());
+  studyPlaybackState = 'paused';
+  updatePlayButtons();
+}
+function resumeStudyPlayback() {
+  if (studyPlaybackState !== 'paused' || !studyScheduleStep) { startStudyPlayback(); return; }
+  const wait = studyPausedRemainingMs == null ? 0 : studyPausedRemainingMs;
+  studyPausedRemainingMs = null;
+  studyPlaybackState = 'playing';
+  studyStepDeadline = Date.now() + wait;
+  updatePlayButtons();
+  studyPlaybackTimer = setTimeout(studyScheduleStep, wait);
+}
+function toggleStudyPlayback() {
+  if (studyPlaybackState === 'playing') pauseStudyPlayback();
+  else if (studyPlaybackState === 'paused') resumeStudyPlayback();
+  else startStudyPlayback();
 }
 
 function populateMeasureFilter() {
@@ -4111,13 +4378,15 @@ sendToLearnBtn.addEventListener('click', () => {
 });
 
 document.getElementById('prevStudyNoteBtn').addEventListener('click', () => {
+  const base = studyPlaybackState !== 'stopped' ? studyIndex - 1 : studyIndex;
   stopStudyPlayback();
-  activateStudyNote(studyIndex - 1);
+  activateStudyNote(base - 1);
 });
 
 document.getElementById('nextStudyNoteBtn').addEventListener('click', () => {
+  const base = studyPlaybackState !== 'stopped' ? studyIndex - 1 : studyIndex;
   stopStudyPlayback();
-  activateStudyNote(studyIndex + 1);
+  activateStudyNote(base + 1);
 });
 
 handFilterSelect.addEventListener('change', () => {
@@ -4162,6 +4431,8 @@ function startStudyPlayback() {
   stopStudyPlayback();
   const events = getFilteredStudyEvents();
   if (!events.length) return;
+  studyPlaybackState = 'playing';
+  updatePlayButtons();
   if (studyIndex >= events.length) studyIndex = 0;
 
   const scheduleStep = () => {
@@ -4194,13 +4465,15 @@ function startStudyPlayback() {
     if (document.getElementById('metronomeToggle')?.checked) metronomeClick();
     activateStudyNote(studyIndex);
     studyIndex += 1;
+    studyStepDeadline = Date.now() + stepMs;
     studyPlaybackTimer = setTimeout(scheduleStep, stepMs);
   };
+  studyScheduleStep = scheduleStep;
 
   scheduleStep();
 }
 
-document.getElementById('playScoreSeqBtn').addEventListener('click', startStudyPlayback);
+document.getElementById('playScoreSeqBtn').addEventListener('click', toggleStudyPlayback);
 document.getElementById('stopScoreSeqBtn').addEventListener('click', () => {
   stopStudyPlayback();
   renderStudyChips(studyIndex);
