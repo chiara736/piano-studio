@@ -29,6 +29,10 @@ button{cursor:pointer}
 .brand{display:flex;align-items:center;gap:12px;font-family:Georgia,serif;font-size:23px;letter-spacing:-.4px}
 .brand-mark{width:37px;height:37px;border-radius:12px;background:var(--terra);color:white;display:grid;place-items:center;font-size:20px}
 .top-note{font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.topbar-actions{display:flex;align-items:center;gap:14px;flex:0 0 auto}
+.header-auth-btn{border:0;border-radius:999px;background:var(--terra);color:#fff;font-size:14px;font-weight:750;padding:11px 18px;min-height:44px;display:inline-flex;align-items:center;gap:7px;box-shadow:0 6px 18px rgba(150,84,61,.28);white-space:nowrap}
+.header-auth-btn:hover,.header-auth-btn:active{background:var(--terra-dark)}
+@media(max-width:850px){.brand{font-size:20px;gap:9px}.brand-mark{width:34px;height:34px}.header-auth-btn{font-size:13.5px;padding:10px 14px}}
 .layout{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1440px;margin:auto;min-height:calc(100vh - 76px)}
 .sidebar{padding:34px 18px;border-right:1px solid var(--line)}
 .nav-label{margin:0 12px 13px;color:#a39688;font-size:10px;font-weight:700;letter-spacing:.13em;text-transform:uppercase}
@@ -217,7 +221,7 @@ input[type=file]{display:none}
 <div class="app">
 <header class="topbar">
   <div class="brand"><span class="brand-mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2.5" y="5.5" width="19" height="13" rx="2.2" fill="#fffdf8"/><line x1="6.3" y1="5.5" x2="6.3" y2="18.5" stroke="#40352d" stroke-width="1"/><line x1="10.1" y1="5.5" x2="10.1" y2="18.5" stroke="#40352d" stroke-width="1"/><line x1="13.9" y1="5.5" x2="13.9" y2="18.5" stroke="#40352d" stroke-width="1"/><line x1="17.7" y1="5.5" x2="17.7" y2="18.5" stroke="#40352d" stroke-width="1"/><rect x="5.1" y="5.5" width="2.4" height="7.5" rx="0.6" fill="#40352d"/><rect x="8.9" y="5.5" width="2.4" height="7.5" rx="0.6" fill="#40352d"/><rect x="16.5" y="5.5" width="2.4" height="7.5" rx="0.6" fill="#40352d"/></svg></span><span>Piano Studio</span></div>
-  <div class="top-note">Uno spazio per la musica, passo dopo passo</div>
+  <div class="topbar-actions"><div class="top-note">Uno spazio per la musica, passo dopo passo</div><button class="header-auth-btn" id="headerAuthBtn" type="button" aria-haspopup="dialog">🔒 Accedi / Registrati</button></div>
 </header>
 <div class="layout">
   <aside class="sidebar">
@@ -291,7 +295,7 @@ input[type=file]{display:none}
       <div class="vault-modal-backdrop" id="vaultModal" role="dialog" aria-modal="true" aria-labelledby="vaultModalTitle">
         <div class="vault-modal">
           <div class="eyebrow">Database personale collegato</div>
-          <h3 id="vaultModalTitle">Accesso Piano Studio</h3>
+          <h3 id="vaultModalTitle">Accedi o registrati</h3>
           <p style="font-size:12px;color:var(--muted);margin-bottom:14px">Accedi per sincronizzare spartiti e impostazioni tra telefono e PC. Prima volta: crea account con il codice invito.</p>
           <div class="vault-field">
             <label for="vaultEmailInput">Email</label>
@@ -308,8 +312,8 @@ input[type=file]{display:none}
           <div class="vault-error" id="vaultErrorMsg" aria-live="polite"></div>
           <div class="toolbar-group" style="justify-content:flex-end">
             <button class="btn secondary small" id="closeVaultBtn" type="button">Annulla</button>
-            <button class="btn small" id="submitVaultBtn" type="button">Sblocca archivio</button>
-          <button class="btn secondary" id="registerVaultBtn" type="button">Crea account</button>
+            <button class="btn" id="submitVaultBtn" type="button">Accedi</button>
+          <button class="btn secondary" id="registerVaultBtn" type="button" style="border:1.5px solid var(--terra);color:var(--terra-dark)">Crea account</button>
           </div>
         </div>
       </div>
@@ -3512,7 +3516,8 @@ const vaultModal = document.getElementById('vaultModal'), vaultEmailInput = docu
   vaultErrorMsg = document.getElementById('vaultErrorMsg'), vaultStatusDot = document.getElementById('vaultStatusDot'),
   vaultStatusLabel = document.getElementById('vaultStatusLabel'), syncStatusLabel = document.getElementById('syncStatusLabel'),
   openVaultBtn = document.getElementById('openVaultBtn'), syncNowBtn = document.getElementById('syncNowBtn'),
-  lockVaultBtn = document.getElementById('lockVaultBtn');
+  lockVaultBtn = document.getElementById('lockVaultBtn'), headerAuthBtn = document.getElementById('headerAuthBtn');
+document.body.appendChild(vaultModal);
 const pendingKey = 'piano_studio_sync_pending_v1';
 const sessionKey = 'piano_studio_session_v1';
 function updateSyncStatus(msg) { if (syncStatusLabel) syncStatusLabel.textContent = '· ' + msg; }
@@ -3527,6 +3532,7 @@ function applyVaultUIState() {
   vaultStatusDot.classList.toggle('locked', !syncUser);
   vaultStatusLabel.textContent = syncUser ? ('Accesso attivo: ' + syncUser.email) : 'Archivio locale';
   openVaultBtn.style.display = syncUser ? 'none' : 'inline-flex';
+  if (headerAuthBtn) { headerAuthBtn.textContent = syncUser ? '✓ Account' : '🔒 Accedi / Registrati'; headerAuthBtn.setAttribute('aria-label', syncUser ? ('Account attivo: ' + syncUser.email) : 'Accedi o registrati per sincronizzare'); }
   lockVaultBtn.style.display = syncUser ? 'inline-flex' : 'none';
   syncNowBtn.disabled = !syncUser;
   onlineStatus();
@@ -3590,7 +3596,10 @@ async function authAction(create) {
     await pullCloud(); await pushCloud();
   } catch (e) { vaultErrorMsg.textContent = e.message || 'Accesso non riuscito'; }
 }
-openVaultBtn.addEventListener('click', () => { vaultErrorMsg.textContent = ''; vaultModal.classList.add('open'); vaultEmailInput.focus(); });
+function openVault() { vaultErrorMsg.textContent = ''; vaultModal.classList.add('open'); setTimeout(() => vaultEmailInput.focus(), 50); }
+openVaultBtn.addEventListener('click', openVault);
+headerAuthBtn?.addEventListener('click', () => { if (syncUser) switchView('scores'); else openVault(); });
+vaultModal.addEventListener('click', e => { if (e.target === vaultModal) vaultModal.classList.remove('open'); });
 document.getElementById('closeVaultBtn').addEventListener('click', () => vaultModal.classList.remove('open'));
 document.getElementById('submitVaultBtn').addEventListener('click', () => authAction(false));
 document.getElementById('registerVaultBtn')?.addEventListener('click', () => authAction(true));
