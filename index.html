@@ -665,7 +665,6 @@ html,body,button,a,input,select,textarea,label{touch-action:manipulation}
           </div>
           <div class="toolbar-group">
             <button class="btn secondary" id="replayNoteBtn" type="button">↻ Ripeti nota</button>
-            <span class="status" id="audioStatus"><span class="dot"></span>Inizializzazione audio...</span>
           </div>
         </div>
 
@@ -823,14 +822,9 @@ function noteFromMidi(midi) {
 // =========================================================================
 // Motore audio smplr SplendidGrandPiano con fallback locale
 // =========================================================================
-const audioStatusEl = document.getElementById('audioStatus');
 let pianoInstrument = null;
 let fallbackCtx = null;
 let audioMode = 'loading';
-
-function setAudioStatus(text, isReady) {
-  audioStatusEl.innerHTML = `<span class="dot" style="background:${isReady ? 'var(--sage)' : '#b98b52'}"></span>${text}`;
-}
 
 function playFallbackTone(midi, durationSec = 1.2) {
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -869,7 +863,6 @@ function playFallbackTone(midi, durationSec = 1.2) {
 }
 
 async function initPianoAudio() {
-  setAudioStatus('Caricamento SplendidGrandPiano...', false);
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     const ctx = new AudioCtx();
@@ -878,10 +871,8 @@ async function initPianoAudio() {
     await piano.load;
     pianoInstrument = { ctx, piano };
     audioMode = 'smplr';
-    setAudioStatus('SplendidGrandPiano pronto', true);
   } catch (_) {
     audioMode = 'fallback';
-    setAudioStatus('Audio locale pronto (fallback)', true);
   }
 }
 
