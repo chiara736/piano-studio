@@ -969,7 +969,7 @@ html[data-theme="dark"] .home-staff svg text{fill:#e6ab85}
             <div class="learn-hand" id="learnHandLabel">Nota</div>
             <div class="selected-readout">
               <span class="selected-note" id="selectedNoteName">Do4</span>
-              <span class="selected-meta" id="selectedNoteMeta">Chiave di violino · Do centrale · MIDI 60</span>
+              <span class="selected-meta" id="selectedNoteMeta" hidden></span>
             </div>
             <div class="learn-where" id="learnWhere"></div>
           </div>
@@ -991,7 +991,7 @@ html[data-theme="dark"] .home-staff svg text{fill:#e6ab85}
           <div class="key-caption" id="keyCaption"></div>
           <div class="around-label">Intorno alla nota</div>
           <div class="around-keys" id="aroundKeys" role="group" aria-label="Ottava intorno alla nota"></div>
-          <div class="learn-discreet">Mano · Velocità · <span id="learnPianolaMeta">Pianola 61 tasti</span></div>
+          <div class="learn-discreet" hidden><span id="learnPianolaMeta"></span></div>
         </div>
       </div>
     </section>
@@ -1433,7 +1433,7 @@ function buildKeyboard() {
   const kr = document.getElementById('keyboardRangeLabel'); if (kr) kr.textContent = rangeTxt.replace(' – ', ' — ');
   const lp = document.getElementById('learnPianolaMeta'); if (lp) lp.textContent = `Pianola ${keyboardKeys} tasti`;
   const hint = document.getElementById('selectedRangeHint');
-  if (hint) hint.textContent = `Tastiera PC: A S D F G H J K (Do4 – Do5) · Virtuale: ${rangeTxt} · ${keyboardKeys} tasti`;
+  if (hint) hint.textContent = '';
   for (let midi = MIN_MIDI; midi <= MAX_MIDI; midi++) {
     const info = noteFromMidi(midi);
     const btn = document.createElement('button');
@@ -1745,12 +1745,8 @@ function updateSelectionUI(source, customLabel = null) {
   const defaultLabel = validMidis.length > 1
     ? validMidis.map(m => noteFromMidi(m).fullName).join(' + ')
     : info.fullName;
-  const midiDesc = validMidis.length > 1
-    ? `Accordo MIDI [${validMidis.join(', ')}]`
-    : `${primaryMidi === 60 ? 'Do centrale · ' : ''}MIDI ${info.midi}`;
-
   selectedNoteNameEl.textContent = customLabel || defaultLabel;
-  selectedNoteMetaEl.textContent = `${cfg.label} · ${midiDesc} · Origine: ${source}`;
+  selectedNoteMetaEl.textContent = '';
 
   const selectedSet = new Set(validMidis);
   keyElementsByMidi.forEach((el, midi) => {
@@ -1966,8 +1962,8 @@ document.getElementById('correctNoteBtn')?.addEventListener('click', () => {
 document.getElementById('libraryLoadMoreBtn')?.addEventListener('click', () => document.getElementById('fileInput')?.click());
 document.getElementById('learnScorePill')?.addEventListener('click', () => switchView('scores'));
 document.getElementById('learnPagePill')?.addEventListener('click', () => switchView('scores'));
-document.getElementById('learnPrevMainBtn')?.addEventListener('click', () => { const base = studyPlaybackState !== 'stopped' ? studyIndex - 1 : studyIndex; stopStudyPlayback(); activateStudyNote(base - 1); });
-document.getElementById('learnNextMainBtn')?.addEventListener('click', () => { const base = studyPlaybackState !== 'stopped' ? studyIndex - 1 : studyIndex; stopStudyPlayback(); activateStudyNote(base + 1); });
+document.getElementById('learnPrevMainBtn')?.addEventListener('click', () => navigateStudyNote(-1));
+document.getElementById('learnNextMainBtn')?.addEventListener('click', () => navigateStudyNote(1));
 document.getElementById('learnPlayMainBtn')?.addEventListener('click', () => {
   if (typeof getFilteredStudyEvents === 'function' && getFilteredStudyEvents().length) toggleStudyPlayback();
   else (selectedMidis.length ? selectedMidis : [selectedMidi]).forEach(m => triggerSound(m));
@@ -4197,6 +4193,7 @@ let studyPlaybackState = 'stopped'; // stopped | playing | paused
 let studyScheduleStep = null;
 let studyStepDeadline = 0;
 let studyPausedRemainingMs = null;
+let studyPausedMoved = false;
 let studyIndex = 0;
 let isFocusMode = false;
 
@@ -4225,6 +4222,7 @@ function stopStudyPlayback() {
   }
   studyPlaybackState = 'stopped';
   studyPausedRemainingMs = null;
+  studyPausedMoved = false;
   updatePlayButtons();
 }
 function pauseStudyPlayback() {
@@ -4232,17 +4230,44 @@ function pauseStudyPlayback() {
   if (studyPlaybackTimer) clearTimeout(studyPlaybackTimer);
   studyPlaybackTimer = null;
   studyPausedRemainingMs = Math.max(0, studyStepDeadline - Date.now());
+  studyPausedMoved = false;
   studyPlaybackState = 'paused';
   updatePlayButtons();
 }
 function resumeStudyPlayback() {
   if (studyPlaybackState !== 'paused' || !studyScheduleStep) { startStudyPlayback(); return; }
+  if (studyPausedMoved) { studyPausedMoved = false; startStudyPlayback(); return; }
   const wait = studyPausedRemainingMs == null ? 0 : studyPausedRemainingMs;
   studyPausedRemainingMs = null;
   studyPlaybackState = 'playing';
   studyStepDeadline = Date.now() + wait;
   updatePlayButtons();
   studyPlaybackTimer = setTimeout(studyScheduleStep, wait);
+}
+function navigateStudyNote(delta) {
+  const events = getFilteredStudyEvents();
+  if (!events.length) return;
+  if (studyPlaybackState === 'paused') {
+    const base = studyPausedMoved ? studyIndex : studyIndex - 1;
+    const target = Math.max(0, Math.min(events.length - 1, base + delta));
+    activateStudyNote(target);
+    studyPausedMoved = true;
+    updatePlayButtons();
+    return;
+  }
+  const base = studyPlaybackState !== 'stopped' ? studyIndex - 1 : studyIndex;
+  stopStudyPlayback();
+  activateStudyNote(base + delta);
+}
+function chooseStudyNote(idx) {
+  if (studyPlaybackState === 'paused') {
+    activateStudyNote(idx);
+    studyPausedMoved = true;
+    updatePlayButtons();
+    return;
+  }
+  stopStudyPlayback();
+  activateStudyNote(idx);
 }
 function toggleStudyPlayback() {
   if (studyPlaybackState === 'playing') pauseStudyPlayback();
@@ -4326,10 +4351,7 @@ function renderStudyChips(activeIdx = -1) {
   }).join('');
 
   container.querySelectorAll('[data-study-idx]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      stopStudyPlayback();
-      activateStudyNote(Number(btn.dataset.studyIdx));
-    });
+    btn.addEventListener('click', () => chooseStudyNote(Number(btn.dataset.studyIdx)));
   });
 }
 
@@ -4354,7 +4376,7 @@ function activateStudyNote(idx) {
   const kindDesc = ev.notes.length > 1 ? `Accordo (${ev.notes.length} note simultanee)` : 'Nota singola';
 
   document.getElementById('studyScoreProgress').textContent =
-    `Passo ${safeIdx + 1} di ${events.length} · Battuta ${ev.measure} · ${kindDesc} · ${durLabel} (${handDesc})`;
+    `Nota ${safeIdx + 1} di ${events.length} · Battuta ${ev.measure}`;
   const handLabel = document.getElementById('learnHandLabel'); if (handLabel) handLabel.textContent = handDesc;
   const pagePill = document.getElementById('learnPagePill'); if (pagePill) pagePill.textContent = `Battuta ${ev.measure}`;
   const scorePill = document.getElementById('learnScorePill'); if (scorePill) scorePill.textContent = currentScoreState.title || 'Spartito';
@@ -4377,17 +4399,9 @@ sendToLearnBtn.addEventListener('click', () => {
   activateStudyNote(0);
 });
 
-document.getElementById('prevStudyNoteBtn').addEventListener('click', () => {
-  const base = studyPlaybackState !== 'stopped' ? studyIndex - 1 : studyIndex;
-  stopStudyPlayback();
-  activateStudyNote(base - 1);
-});
+document.getElementById('prevStudyNoteBtn').addEventListener('click', () => navigateStudyNote(-1));
 
-document.getElementById('nextStudyNoteBtn').addEventListener('click', () => {
-  const base = studyPlaybackState !== 'stopped' ? studyIndex - 1 : studyIndex;
-  stopStudyPlayback();
-  activateStudyNote(base + 1);
-});
+document.getElementById('nextStudyNoteBtn').addEventListener('click', () => navigateStudyNote(1));
 
 handFilterSelect.addEventListener('change', () => {
   stopStudyPlayback();
@@ -4474,6 +4488,23 @@ function startStudyPlayback() {
 }
 
 document.getElementById('playScoreSeqBtn').addEventListener('click', toggleStudyPlayback);
+(function staffSwipe() {
+  const stage = document.querySelector('#learn .staff-stage');
+  if (!stage) return;
+  let startX = null, startY = null;
+  stage.addEventListener('touchstart', e => {
+    const t = e.changedTouches[0]; startX = t.clientX; startY = t.clientY;
+  }, { passive: true });
+  stage.addEventListener('touchend', e => {
+    if (startX == null) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - startX, dy = t.clientY - startY;
+    startX = startY = null;
+    if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    if (studyPlaybackState === 'playing') return;
+    navigateStudyNote(dx < 0 ? 1 : -1);
+  }, { passive: true });
+})();
 document.getElementById('stopScoreSeqBtn').addEventListener('click', () => {
   stopStudyPlayback();
   renderStudyChips(studyIndex);
